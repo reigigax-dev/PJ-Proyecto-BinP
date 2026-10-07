@@ -18,8 +18,17 @@ LOGOUT_REDIRECT_URL = 'login'
 
 
 # Gestion del Token de autentificacion de sesión (se define un tiempo corto para realizar pruebas)
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': (
+        'rest_framework_simplejwt.authentication.JWTAuthentication',
+    ),
+    'DEFAULT_PERMISSION_CLASSES': (
+        'rest_framework.permissions.IsAuthenticated',
+    ),
+}
+
 SIMPLE_JWT = {
-    'ACCESS_TOKEN_LIFETIME': timedelta(minutes=5),  # Tiempo de vigencia del Token
+    'ACCESS_TOKEN_LIFETIME': timedelta(minutes=10),  # Tiempo de vigencia del Token
     'REFRESH_TOKEN_LIFETIME': timedelta(days=1),    
     'AUTH_HEADERS_TYPES': ('Bearer',), 
 }

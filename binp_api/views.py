@@ -1,25 +1,23 @@
 import cv2
 import numpy as np
-from rest_framework import status
 from rest_framework.views import APIView
 from rest_framework.response import Response
+from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
+from rest_framework_simplejwt.authentication import JWTAuthentication
+
 
 class UserAccountAPIView(APIView):
-    permission_classes=[IsAuthenticated]
+    authentication_classes = [JWTAuthentication]
+    permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        user = request.user
-        return Response(
-            {
-                'id':user.id,
-                'username':user.username,
-                'email':user.email,
-                'first_name':user.firts_name,
-                'last_name':user.last_name
-            },
-            status=status.HTTP_200_OK
-        )
+        return Response({
+            "id": request.user.id,
+            "username": request.user.username,
+            "email": request.user.email
+        }, status=status.HTTP_200_OK)
+
 
 class QRScanProccesing(APIView):
     def post(self, request):
