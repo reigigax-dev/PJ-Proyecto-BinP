@@ -1,16 +1,28 @@
 from pathlib import Path
+from datetime import timedelta 
+
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = 'django-insecure-n2t*_!w8b=(n^ylcqse_k52tal^xdm)m2w2uke&+wn43dv=9+#'
 DEBUG = True
 
 
+# Hosts permitidos para correr la pagina (solo de momento para el desarrollo)
 ALLOWED_HOSTS = ['127.0.0.1', '0.0.0.0', 'localhost']
+
 
 # Redireccion del Inicio de Sesión y Cierre de Sesión
 LOGIN_REDIRECT_URL = 'home'
 LOGIN_URL = 'login'
 LOGOUT_REDIRECT_URL = 'login'
+
+
+# Gestion del Token de autentificacion de sesión (se define un tiempo corto para realizar pruebas)
+SIMPLE_JWT = {
+    'ACCESS_TOKEN_LIFETIME': timedelta(minutes=5),  # Tiempo de vigencia del Token
+    'REFRESH_TOKEN_LIFETIME': timedelta(days=1),    
+    'AUTH_HEADERS_TYPES': ('Bearer',), 
+}
 
 
 # Application definition
@@ -27,8 +39,9 @@ INSTALLED_APPS = [
     'binp_front',
 
     # Librerias que se utilizaran dentro del proyecto
-    'rest_framework',   # Manejo y proveedor de la API
-    'django_filters',   # Filtrado dinamico de consultas
+    'rest_framework',           # Manejo y proveedor de la API
+    'rest_framework_simplejwt', # Token de autentificacion
+    'django_filters',           # Filtrado dinamico de consultas
 ]
 
 MIDDLEWARE = [

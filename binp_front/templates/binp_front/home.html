@@ -1,9 +1,15 @@
 {% extends "base.html" %}
 {% block content %}
+{% load static %}
 <head>
     <title>{% block title %}BinP | Home{% endblock %}</title>
 </head>
 <body>
     Pagina home
+    <h2>Bienvenido, {{ user.username }}</h2>
+    <div id="api-response">Cargando datos desde la api...</div>
+    <br>
+    <a href="{% url 'logout' %}">Cerrar Sesión</a>
 </body>
+<script src="{% static 'js/home_login.js' %}"></script>
 {% endblock %}
