@@ -3,7 +3,7 @@
 
 > #### Llevar un historial de prestamos de insumos u cosas según las áreas a las que corresponda las Bodegas.
 
-> ### Pasos por realizar para lograr realizar el proyecto (pls)
+## Pasos por realizar para lograr realizar el proyecto (pls)
 
 > - Sistema de cuentas.                              (Parcialmente Listo)
 > - Autorizacion de sesiones mediente JWL.           (Sin Funcionar)
