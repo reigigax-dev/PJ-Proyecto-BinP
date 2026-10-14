@@ -1,20 +1,25 @@
 from django.urls import path
-from rest_framework_simplejwt.views import (    # Importacion de Funciones como vista para la API
-    TokenObtainPairView,
-    TokenRefreshView,
-)
-from .views import (                            # Importacion de Funciones como vista de la API del archivo de 'views.py'
-    QRScanProccesing,
-    UserAccountAPIView,
-)
+from . import views
+from rest_framework.routers import DefaultRouter
 
 urlpatterns = [
-    # Procesos de Cuentas
-    path('token/', TokenObtainPairView.as_view(), name='token_obtain_pair'),    # Obtencion de token
-    path('token/refresh/', TokenRefreshView.as_view(), name='token_refresh' ),
+    # Test actions con API
+    path('test/', views.TestListAPIView.as_view()),
+    path('test/<int:pk>', views.TestDetailAPIView.as_view()),
 
-    path('perfil/', UserAccountAPIView.as_view(), name='api_perfil'),
+    # Product actions con API
+    path('product/', views.ProductListCreateAPIView.as_view()),
+    path('product/<int:product_id>/', views.ProductDetailAPIView.as_view()),
+    path('product/info/', views.ProductInfoView.as_view()),
 
-    # Procesos
-    path('procesar_qr/', QRScanProccesing.as_view(), name='api_procesar_qr'),
+    # Order actions con API
+    # path('order/', views.OrderListAPIView.as_view()),
+    # path('order/user/', views.UserOrderListAPIView.as_view(), name='user-orders'),
+
+    # OrderItems actions con API
+    # path('order/detail/', views.OrderItemListAPIView.as_view()),
 ]
+
+router = DefaultRouter()
+router.register('orders', views.OrderViewSet)
+urlpatterns += router.urls

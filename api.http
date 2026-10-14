@@ -1,0 +1,103 @@
+###
+GET http://localhost:8001/api/v1/product/ HTTP/1.1
+
+###
+GET http://localhost:8001/api/v1/product/2/ HTTP/1.1
+
+###
+PUT http://localhost:8001/api/v1/product/2/ HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzkxOTk1NDUyLCJpYXQiOjE3OTE5OTUxNTIsImp0aSI6IjEzMzUxYTRmNjljMzRiNjlhZTk3MzZjMDk0MTJiOWFkIiwidXNlcl9pZCI6IjEifQ.m0JTufXzAIGHRvmgRZ2soCeim6EwRMi2oahTHfcPaAo
+
+{
+    "name": "Television",
+    "price": 312.3,
+    "stock": 31,
+    "description":"Idk-ksaos"
+}
+
+###
+DELETE http://localhost:8001/api/v1/product/2/ HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzkxOTk1NDUyLCJpYXQiOjE3OTE5OTUxNTIsImp0aSI6IjEzMzUxYTRmNjljMzRiNjlhZTk3MzZjMDk0MTJiOWFkIiwidXNlcl9pZCI6IjEifQ.m0JTufXzAIGHRvmgRZ2soCeim6EwRMi2oahTHfcPaAo
+
+
+###
+POST http://localhost:8001/api/v1/product/ HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzkxOTk0MTA5LCJpYXQiOjE3OTE5OTM4MDksImp0aSI6Ijg3OWRlODIyMjVkNDQ1MDBhYWM4MDk2MjkzMjk3MzY1IiwidXNlcl9pZCI6IjIifQ.Hnz-vlQvVy7oNJcuJ4JJfhrEKjn50-xj-buECIAwJiI
+
+{
+    "name": "Television",
+    "price": 3123,
+    "stock": 31,
+    "description":"Idk"
+}
+
+###
+POST http://localhost:8001/api/v1/token/ HTTP/1.1
+Content-Type: application/json
+
+{
+    "username": "admin",
+    "password": "test"
+}
+
+###
+POST http://localhost:8001/api/v1/token/refresh/ HTTP/1.1
+Content-Type: application/json
+
+{
+    "refresh": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTc5MjA4MDYyMywiaWF0IjoxNzkxOTk0MjIzLCJqdGkiOiJmMzUwYzQ4OGU5OGQ0MmZhODBiZGY5NmEyNGZhNGJiZCIsInVzZXJfaWQiOiIxIn0.euS9TffCR-afExTJSxS3GKEAYj71Dtgmvk05hSbAfHA"
+}
+
+###
+GET http://localhost:8001/api/v1/order/user/ HTTP/1.1
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzkxOTk0MzE0LCJpYXQiOjE3OTE5OTQwMTQsImp0aSI6ImNjNTJlYjQwMzE4NTQwZTdhOTM0NzlmOTgzNjk0MTNkIiwidXNlcl9pZCI6IjEifQ.vJ_vDgJ6QEl4mix9MnLMENhFL6W3V1yrLu6sFR0nnh0
+
+###
+GET http://localhost:8001/api/v1/orders/ HTTP/1.1
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzkyMDEwMzMyLCJpYXQiOjE3OTIwMTAwMzIsImp0aSI6ImQ4ZTBjYWE0OGJlYjRiYzFiYWQ4NDQxZjAxYjk3YjEzIiwidXNlcl9pZCI6IjIifQ.VfDIzRz-MpeRAVClyJ6GHFsRbuPIc6XXZdfQMNIA4S0
+
+###
+GET http://localhost:8001/api/v1/orders/ HTTP/1.1
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzkyMDEzMTYyLCJpYXQiOjE3OTIwMTI4NjIsImp0aSI6Ijc1MmQ4NTJlZDdlYzRlY2Y5MThjYzA1ODhkOWQ3YTNjIiwidXNlcl9pZCI6IjEifQ.EpPrzkcF1cLs0ZBioyZfQZeKZH2N0lb6Bmf8IQnTQ-Y
+
+###
+POST http://localhost:8001/api/v1/orders/ HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzkyMDEyMzk5LCJpYXQiOjE3OTIwMTIwOTksImp0aSI6ImI1M2QxM2I0ZjE1MjQ0NzhhMjcwYmFiMTlkMTc1NDhjIiwidXNlcl9pZCI6IjIifQ.2iyGg6UONphTOrpRl7DT0eykJfRlz4PgNRWKPXaa8yQ
+
+{
+    "status": "Pending",
+    "items": [
+        {
+            "product": 2,
+            "quantity": 2
+        },
+        {
+            "product": 3,
+            "quantity": 1
+        }
+    ]
+}
+
+
+###
+PUT http://localhost:8001/api/v1/orders/90e8e1ed-571e-4428-8dd9-f8549a96a4d5/ HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzkyMDEzMTYyLCJpYXQiOjE3OTIwMTI4NjIsImp0aSI6Ijc1MmQ4NTJlZDdlYzRlY2Y5MThjYzA1ODhkOWQ3YTNjIiwidXNlcl9pZCI6IjEifQ.EpPrzkcF1cLs0ZBioyZfQZeKZH2N0lb6Bmf8IQnTQ-Y
+
+{
+    "status": "Confirmed",
+    "items": [
+        {
+            "product": 2,
+            "quantity": 4
+        },
+        {
+            "product": 3,
+            "quantity": 8
+        }
+    ]
+}

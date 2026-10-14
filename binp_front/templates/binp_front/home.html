@@ -5,11 +5,9 @@
     <title>{% block title %}BinP | Home{% endblock %}</title>
 </head>
 <body>
-    Pagina home
-    <h2>Bienvenido, {{ user.username }}</h2>
-    <div id="api-response">Cargando datos desde la api...</div>
-    <br>
-    <a href="{% url 'logout' %}">Cerrar Sesión</a>
+    <h3>Pagina home</h3>
+    <a href="{% url 'login' %}">
+        <button type="button">Volver a Login</button>
+    </a>    
 </body>
-<script src="{% static 'js/home_login.js' %}"></script>
 {% endblock %}

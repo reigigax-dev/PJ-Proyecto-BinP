@@ -1,5 +1,5 @@
+import os
 from pathlib import Path
-from datetime import timedelta 
 
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -9,29 +9,6 @@ DEBUG = True
 
 # Hosts permitidos para correr la pagina (solo de momento para el desarrollo)
 ALLOWED_HOSTS = ['127.0.0.1', '0.0.0.0', 'localhost']
-
-
-# Redireccion del Inicio de Sesión y Cierre de Sesión
-LOGIN_REDIRECT_URL = 'home'
-LOGIN_URL = 'login'
-LOGOUT_REDIRECT_URL = 'login'
-
-
-# Gestion del Token de autentificacion de sesión (se define un tiempo corto para realizar pruebas)
-REST_FRAMEWORK = {
-    'DEFAULT_AUTHENTICATION_CLASSES': (
-        'rest_framework_simplejwt.authentication.JWTAuthentication',
-    ),
-    'DEFAULT_PERMISSION_CLASSES': (
-        'rest_framework.permissions.IsAuthenticated',
-    ),
-}
-
-SIMPLE_JWT = {
-    'ACCESS_TOKEN_LIFETIME': timedelta(minutes=10),  # Tiempo de vigencia del Token
-    'REFRESH_TOKEN_LIFETIME': timedelta(days=1),    
-    'AUTH_HEADERS_TYPES': ('Bearer',), 
-}
 
 
 # Application definition
@@ -50,8 +27,11 @@ INSTALLED_APPS = [
     # Librerias que se utilizaran dentro del proyecto
     'rest_framework',           # Manejo y proveedor de la API
     'rest_framework_simplejwt', # Token de autentificacion
+    'silk',                     # Performance de los endpoins de la API
+    'drf_spectacular',          # Documentacion de la API
     'django_filters',           # Filtrado dinamico de consultas
 ]
+
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
@@ -61,9 +41,14 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+
+    # Middleware agregados
+    'silk.middleware.SilkyMiddleware',
 ]
 
+
 ROOT_URLCONF = 'binp.urls'
+
 
 TEMPLATES = [
     {
@@ -90,6 +75,13 @@ DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
         'NAME': BASE_DIR / 'db.sqlite3',
+        
+        #'ENGINE': 'django.db.backends.postgresql',
+        #'NAME': os.environ['POSTGRES_DB'],
+        #'USER': os.environ['POSTGRES_USER'],
+        #'PASSWORD': os.environ['POSTGRES_PASSWORD'],
+        #'HOST': os.environ['POSTGRES_HOST'],
+        #'PORT': os.environ['POSTGRES_PORT'],
     }
 }
 
@@ -123,3 +115,26 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 STATIC_URL = 'static/'
+
+
+AUTH_USER_MODEL = 'binp_api.User'
+
+
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': [
+        'rest_framework_simplejwt.authentication.JWTAuthentication',
+        'rest_framework.authentication.SessionAuthentication',
+    ],
+    'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
+    'DEFAULT_FILTER_BACKENDS': ['django_filters.rest_framework.DjangoFilterBackend'],
+    'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
+    'PAGE_SIZE': 4,
+}
+
+SPECTACULAR_SETTINGS = {
+    'TITLE':'BinP Inventario y Prestamos API',
+    'DESCRIPTION':'Una api simple de manejo de inventario y de prestamos de items almacenados en bodegas',
+    'VERSION':'1.0.0',
+    'SERVE_INCLUDE_SCHEMA': False,
+    # OTHER SETTINGS
+}

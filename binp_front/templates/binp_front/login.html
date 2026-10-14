@@ -5,32 +5,9 @@
     <title>{% block title %} BinP | Inicio de Sesión {% endblock %}</title>
 </head>
 <body>
-    <h3>Pagina de Inicio de Sesión (JWT)</h3>
-    <form method="post">
-        {% csrf_token %}
-
-        {% if form.non_field_errors %}
-            <div style="color:red">
-                {{ form.non_field_errors }}
-            </div>
-        {% endif %}
-
-        <div>
-            <label for="{{ form.username.id_for_label }}">Usuario:</label>
-            {{ form.username }}
-            {{ form.username.errors }}
-        </div>
-        <br>
-        <div>
-            <label for="{{ form.password.id_for_label }}">Contraseña:</label>
-            {{ form.password }}
-            {{ form.password.errors }}
-        </div>
-        <br>
-        <button type="submit"> Ingresar </button>        
-    </form>
+    <h3>Pagina de Inicio de Sesión</h3>
+    <a href="{% url 'home' %}">
+        <button type="button">Continuar a Home</button>
+    </a>
 </body>
-<!--
-<script src="{% static 'js/login.js' %}"></script>
--->
 {% endblock %}
