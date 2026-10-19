@@ -1,4 +1,7 @@
 from django.db.models import Max
+from django.utils.decorators import method_decorator
+from django.views.decorators.vary import vary_on_headers
+from django.views.decorators.cache import cache_page
 from rest_framework import generics, filters, viewsets
 from rest_framework.views import APIView
 from rest_framework.response import Response
@@ -10,11 +13,13 @@ from .serializers import (
     TestSeralizer,
     ProductSerializer, ProductInfoSerializer,
     OrderSerializer, OrderItemSerializer, OrderCreateSerializer,
+    UserSerializer
 )
 from .models import (
     Test,
     Product,
-    Order, OrderItem
+    Order, OrderItem,
+    User
 )
 from .filters import ProductFilter, InStockFilterBackend, OrderFilter
 
@@ -43,11 +48,20 @@ class ProductListCreateAPIView(generics.ListCreateAPIView):
     ]
     search_fields = ['name', 'description']
     ordering_fields = ['name', 'price', 'stock']
-    pagination_class = LimitOffsetPagination
+    pagination_class = None
 #   pagination_class.page_size = 2
 #   pagination_class.page_query_param = 'pagemun'
 #   pagination_class.page_size_query_param = 'size'
 #   pagination_class.max_page_size = 4
+
+    @method_decorator(cache_page(60 * 15, key_prefix='product_list'))
+    def list(self, request, *args, **kwargs):
+        return super().list(request, *args, **kwargs)
+
+    def get_queryset(self):
+        import time
+        time.sleep(2)
+        return super().get_queryset()
 
     def get_permissions(self):
         self.permission_classes = [AllowAny]
@@ -87,6 +101,11 @@ class OrderViewSet(viewsets.ModelViewSet):
     filterset_class = OrderFilter
     filter_backends = [DjangoFilterBackend,]
 
+    @method_decorator(cache_page(60 * 15, key_prefix='order_list'))
+    @method_decorator(vary_on_headers('Authorization'))
+    def list(self, request, *args, **kwargs):
+        return super().list(request, *args, **kwargs)
+
     def perform_create(self, serializer):
         serializer.save(user=self.request.user)
 
@@ -106,3 +125,8 @@ class OrderItemListAPIView(generics.ListAPIView):
     queryset = OrderItem.objects.all()
     serializer_class = OrderItemSerializer
 
+# Endpoints de la tabla --USER--
+class UserListView(generics.ListAPIView):
+    queryset = User.objects.all()
+    serializer_class = UserSerializer
+    pagination_class = None

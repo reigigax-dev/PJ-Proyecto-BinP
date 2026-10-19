@@ -9,8 +9,11 @@ urlpatterns = [
 
     # Product actions con API
     path('product/', views.ProductListCreateAPIView.as_view()),
-    path('product/<int:product_id>/', views.ProductDetailAPIView.as_view()),
+    path('product/<int:product_id>/', views.ProductDetailAPIView.as_view(), name='product-detail'),
     path('product/info/', views.ProductInfoView.as_view()),
+
+    # User actions con API
+    path('user/', views.UserListView.as_view()),
 
     # Order actions con API
     # path('order/', views.OrderListAPIView.as_view()),

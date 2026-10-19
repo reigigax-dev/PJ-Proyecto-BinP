@@ -1,7 +1,7 @@
 from django.db import transaction
 from rest_framework import serializers
 from .models import (
-        Test, Product, Order, OrderItem
+        Test, Product, Order, OrderItem, User
     )
 from datetime import datetime, timezone
 
@@ -32,6 +32,13 @@ class TestSeralizer(serializers.ModelSerializer):
                 "Si no tiene 'miku' no es relevante :p"
             )
         return value
+
+
+class UserSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = ('password', 'user_permissions', 'is_authenticated', 'get_full_name', 'orders')
+        # fields = ('username', 'email', 'is_staff', 'is_superuser')
 
 
 class ProductSerializer(serializers.ModelSerializer):

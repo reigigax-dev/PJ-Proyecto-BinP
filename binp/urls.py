@@ -1,9 +1,6 @@
 from django.contrib import admin
-from django.urls import path, include
-from rest_framework_simplejwt.views import (
-    TokenObtainPairView,
-    TokenRefreshView,
-)
+from django.urls import path, include, re_path
+#from rest_framework_simplejwt.views import (TokenObtainPairView,TokenRefreshView,)
 from drf_spectacular.views import (
     SpectacularAPIView,
 #   SpectacularRedocView,
@@ -18,8 +15,8 @@ urlpatterns = [
     path('silk/', include('silk.urls', namespace='silk')),
 
     # Acceso a endpoints de sesion por token
-    path('api/v1/token/', TokenObtainPairView.as_view(), name='token_obtain'),
-    path('api/v1/token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
+    #path('api/v1/token/', TokenObtainPairView.as_view(), name='token_obtain'),
+    #path('api/v1/token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
 
     # Acceso a la documentacion de los endpoints de la API
     path('api/v1/schema/', SpectacularSwaggerView.as_view(), name='schema-swagger'),
@@ -29,5 +26,9 @@ urlpatterns = [
 
     # Acceso de reutas de otras aplicaciones
     path('api/v1/', include('binp_api.urls')),
-    path('', include('binp_front.urls')),
+
+    # Acceso a urls de djoser (manejo de tokens para sistema de cuentas)
+    re_path(r'^auth/', include('djoser.urls')),
+    #re_path(r'^auth/', include('djoser.urls.authtoken')),
+    re_path(r'^auth/', include('djoser.urls.jwt')),
 ]

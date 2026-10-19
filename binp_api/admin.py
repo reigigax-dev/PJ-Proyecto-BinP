@@ -18,3 +18,4 @@ class OrderAdmin(admin.ModelAdmin):
 admin.site.register(Order, OrderAdmin)
 admin.site.register(User)
 admin.site.register(Test)
+admin.site.register(Product)

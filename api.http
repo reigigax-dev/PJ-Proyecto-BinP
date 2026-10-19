@@ -39,7 +39,7 @@ POST http://localhost:8001/api/v1/token/ HTTP/1.1
 Content-Type: application/json
 
 {
-    "username": "admin",
+    "username": "test",
     "password": "test"
 }
 
@@ -57,11 +57,11 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiY
 
 ###
 GET http://localhost:8001/api/v1/orders/ HTTP/1.1
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzkyMDEwMzMyLCJpYXQiOjE3OTIwMTAwMzIsImp0aSI6ImQ4ZTBjYWE0OGJlYjRiYzFiYWQ4NDQxZjAxYjk3YjEzIiwidXNlcl9pZCI6IjIifQ.VfDIzRz-MpeRAVClyJ6GHFsRbuPIc6XXZdfQMNIA4S0
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzkyMTYzNTYzLCJpYXQiOjE3OTIxNTk5NjMsImp0aSI6IjhmNDI0MGUzMTU1NzRmMGViYzVmZjA0NTUyYmM2OGYzIiwidXNlcl9pZCI6IjEifQ.iY82PY4cSOd3ihsml3hZ8LYw1ErX1OECY3v8d__XJuQ
 
 ###
 GET http://localhost:8001/api/v1/orders/ HTTP/1.1
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzkyMDEzMTYyLCJpYXQiOjE3OTIwMTI4NjIsImp0aSI6Ijc1MmQ4NTJlZDdlYzRlY2Y5MThjYzA1ODhkOWQ3YTNjIiwidXNlcl9pZCI6IjEifQ.EpPrzkcF1cLs0ZBioyZfQZeKZH2N0lb6Bmf8IQnTQ-Y
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzkyMTYzNTcwLCJpYXQiOjE3OTIxNTk5NzAsImp0aSI6IjIxZDFlZTFiYjRhZDQ1YTdiMDYxYTc1NWZlNWUwMDNmIiwidXNlcl9pZCI6IjIifQ.hounl1kEqhctmP-5NJEpTD0xXEMOVl7RWC5u6z-9ZkU
 
 ###
 POST http://localhost:8001/api/v1/orders/ HTTP/1.1
@@ -100,4 +100,51 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiY
             "quantity": 8
         }
     ]
+}
+
+
+
+###
+GET http://localhost:8001/auth/users/me HTTP/1.1
+Authorization: JWT eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzkyNDE3Mzk3LCJpYXQiOjE3OTI0MTcwOTgsImp0aSI6ImI5OGM5NmVjZmUxZjRiMmZhMmJhNGNmYWNiMjdhYTNhIiwidXNlcl9pZCI6IjEifQ.7nW3nF4y6Ue5LkT9LZjFtQITIOv7xNq1HzfmfjywsAo
+
+
+###
+POST http://localhost:8001/auth/token/login HTTP/1.1
+Content-Type: application/json
+
+{
+    "username":"admin",
+    "password":"test"
+}
+
+###
+POST http://localhost:8001/auth/token/logout HTTP/1.1
+Authorization: Token 504c10e9106bceeecd13e3edc0deb2dd615f3b90
+
+
+
+###
+POST http://localhost:8001/auth/jwt/create/ HTTP/1.1
+Content-Type: application/json
+
+{
+    "username":"admin",
+    "password":"test"
+}
+
+###
+POST http://localhost:8001/auth/jwt/refresh/ HTTP/1.1
+Content-Type: application/json
+
+{
+    "refresh": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTc5MjUwMzYxMywiaWF0IjoxNzkyNDE3MjEzLCJqdGkiOiI3MmU3ZmZkMGIzNTc0ZmM5YjJjMzBiMTgyOWExNGI3MCIsInVzZXJfaWQiOiIxIn0.uQWGWj6ncDCFx9QBycGeuOVffRuirieZ_Fs9O-2d7S8"
+}
+
+###
+POST http://localhost:8001/auth/jwt/verify/ HTTP/1.1
+Content-Type: application/json
+
+{
+    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzkyNDM1NzcwLCJpYXQiOjE3OTI0MzU0NzAsImp0aSI6IjdlNTE1NDExYTE4NjRmOWQ5NDdiZjg5ZWJmZWQzODJkIiwidXNlcl9pZCI6IjEifQ.ZYgfHbKxvympoUhfclP4XtEzSThg04wkQmXgp92Gx6I"
 }
