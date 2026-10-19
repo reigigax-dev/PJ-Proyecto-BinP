@@ -26,9 +26,4 @@ urlpatterns = [
 
     # Acceso de reutas de otras aplicaciones
     path('api/v1/', include('binp_api.urls')),
-
-    # Acceso a urls de djoser (manejo de tokens para sistema de cuentas)
-    re_path(r'^auth/', include('djoser.urls')),
-    #re_path(r'^auth/', include('djoser.urls.authtoken')),
-    re_path(r'^auth/', include('djoser.urls.jwt')),
 ]

@@ -32,7 +32,6 @@ INSTALLED_APPS = [
     'silk',                     # Performance de los endpoins de la API
     'drf_spectacular',          # Documentacion de la API
     'django_filters',           # Filtrado dinamico de consultas
-    'djoser',                   # 
     'corsheaders',              # 
 ]
 
