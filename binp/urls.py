@@ -1,6 +1,8 @@
 from django.contrib import admin
 from django.urls import path, include, re_path
-#from rest_framework_simplejwt.views import (TokenObtainPairView,TokenRefreshView,)
+from rest_framework_simplejwt.views import (
+    TokenObtainPairView, TokenRefreshView,
+)
 from drf_spectacular.views import (
     SpectacularAPIView,
 #   SpectacularRedocView,
@@ -15,8 +17,8 @@ urlpatterns = [
     path('silk/', include('silk.urls', namespace='silk')),
 
     # Acceso a endpoints de sesion por token
-    #path('api/v1/token/', TokenObtainPairView.as_view(), name='token_obtain'),
-    #path('api/v1/token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
+    path('api/v1/auth/token/', TokenObtainPairView.as_view(), name='token_obtain'),
+    path('api/v1/auth/token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
 
     # Acceso a la documentacion de los endpoints de la API
     path('api/v1/schema/', SpectacularSwaggerView.as_view(), name='schema-swagger'),

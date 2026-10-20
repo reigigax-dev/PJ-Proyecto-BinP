@@ -1,8 +1,15 @@
 import uuid
 from django.contrib.auth.models import AbstractUser
-
 from django.db import models
 
+
+
+class User(AbstractUser):
+    pass
+
+
+"""
+MODELOS DE LAS BASE DE DATOS
 # Create your models here.
 class Test(models.Model):
     id = models.IntegerField(primary_key=True)
@@ -70,3 +77,4 @@ class OrderItem(models.Model):
     
     def __str__(self):
         return f"{self.quantity} x {self.product.name} in Order {self.order.order_id}"
+"""

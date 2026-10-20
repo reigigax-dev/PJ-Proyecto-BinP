@@ -27,12 +27,11 @@ INSTALLED_APPS = [
 
     # Librerias que se utilizaran dentro del proyecto
     'rest_framework',           # Manejo y proveedor de la API
-    'rest_framework.authtoken',           # Manejo y proveedor de la API
     'rest_framework_simplejwt', # Token de autentificacion
     'silk',                     # Performance de los endpoins de la API
     'drf_spectacular',          # Documentacion de la API
     'django_filters',           # Filtrado dinamico de consultas
-    'corsheaders',              # 
+    'corsheaders',              # Accceso a los Endpoints desde otros dominios
 ]
 
 
@@ -52,15 +51,13 @@ MIDDLEWARE = [
     'silk.middleware.SilkyMiddleware',
 ]
 
-
+# Confuguracion de rutas las cuelas pueden utilizar y consultar
 CORS_ALLOWED_ORIGINS = [
     'http://localhost:5173',
 ]
-
 CORS_ALLOW_CREDENTIALS = True
 
 ROOT_URLCONF = 'binp.urls'
-
 
 TEMPLATES = [
     {
@@ -150,6 +147,7 @@ REST_FRAMEWORK = {
     }
 }
 
+# Documentacion y funcionamiento de API
 SPECTACULAR_SETTINGS = {
     'TITLE':'BinP Inventario y Prestamos API',
     'DESCRIPTION':'Una api simple de manejo de inventario y de prestamos de items almacenados en bodegas',
@@ -158,16 +156,21 @@ SPECTACULAR_SETTINGS = {
     # OTHER SETTINGS
 }
 
-# CACHES = {
-#    'default': {
-#        'BACKEND': 'django_redis.cache.RedisCache',
-#        'LOCATION': 'redis://127.0.0.1:6379/1',
-#        'OPTIONS': {
-#            'CLIENT_CLASS': 'django_redis.client.DefaultClient'
-#        }
-#    }
-#}
+"""
+Almacenamiento de Caches (REDIS)
+CACHES = {
+    'default': {
+        'BACKEND': 'django_redis.cache.RedisCache',
+        'LOCATION': 'redis://127.0.0.1:6379/1',
+        'OPTIONS': {
+            'CLIENT_CLASS': 'django_redis.client.DefaultClient'
+        }
+    }
+}
+"""
 
 SIMPLE_JWT = {
     'AUTH_HEADER_TYPES': ('JWT',),
 }
+
+DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'

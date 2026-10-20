@@ -1,11 +1,10 @@
 from django.db import transaction
 from rest_framework import serializers
-from .models import (
-        Test, Product, Order, OrderItem, User
-    )
+#from .models import (Test, Product, Order, OrderItem, User)
 from datetime import datetime, timezone
 
-
+"""
+EJEMPLO DE LA UTILIZACION DE SERIALIZERS PARA LA RESPUESTA DE LOS ENDPOINTS (JSON'S)
 class TestSeralizer(serializers.ModelSerializer):
     # Campos creados en el JSON
     dias_creado = serializers.SerializerMethodField()
@@ -135,3 +134,4 @@ class OrderSerializer(serializers.ModelSerializer):
             'items',
             'total_price',
         )
+"""

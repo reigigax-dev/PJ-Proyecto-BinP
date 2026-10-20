@@ -1,7 +1,13 @@
 from django.urls import path
-from . import views
+#from . import views
 from rest_framework.routers import DefaultRouter
 
+urlpatterns = [
+
+]
+
+"""
+EJEMPLO DE ENRUTAMIENTO DE ENDPOINTS (MANUAL)
 urlpatterns = [
     # Test actions con API
     path('test/', views.TestListAPIView.as_view()),
@@ -23,6 +29,9 @@ urlpatterns = [
     # path('order/detail/', views.OrderItemListAPIView.as_view()),
 ]
 
+
+EJEMPLO DE ENRUTAMIENTO DE ENDPOINTS (AUTOMATICO)
 router = DefaultRouter()
 router.register('orders', views.OrderViewSet)
 urlpatterns += router.urls
+"""

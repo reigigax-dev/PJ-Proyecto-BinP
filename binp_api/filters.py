@@ -1,3 +1,5 @@
+"""
+EJEMPLO DE FILTROS CON "django_filters"
 import django_filters
 from .models import Product, Order
 from rest_framework import filters
@@ -23,3 +25,4 @@ class OrderFilter(django_filters.FilterSet):
             'status': ['exact'],
             'created_at': ['lt', 'gt', 'exact']
         }
+"""

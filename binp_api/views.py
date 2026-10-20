@@ -23,7 +23,8 @@ from .models import (
 )
 from .filters import ProductFilter, InStockFilterBackend, OrderFilter
 
-
+"""
+EJEMPLOS DE VISTAS DE LOS ENDPOINTS DE LAS API'S
 # Endpoints de la tabla --TEST--
 class TestListAPIView(generics.ListAPIView):
     queryset = Test.objects.all()
@@ -130,3 +131,4 @@ class UserListView(generics.ListAPIView):
     queryset = User.objects.all()
     serializer_class = UserSerializer
     pagination_class = None
+"""

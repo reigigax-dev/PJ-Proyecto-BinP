@@ -1,3 +1,6 @@
+"""
+EJEMPLO DE COMO REALIZAR PRUEBAS CON TEST.PY
+
 from django.urls import reverse
 from .models import User, Product
 from rest_framework import status
@@ -42,3 +45,4 @@ class ProductAPITestCase(APITestCase):
         response = self.client.delete(self.url)
         self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
         self.assertFalse(Product.objects.filter(pk=self.product.pk).exists())
+"""

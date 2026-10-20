@@ -1,21 +1,5 @@
 from django.contrib import admin
-from .models import (
-    Test,
-    User,
-    Product,
-    Order, OrderItem
-)
+from .models import User
 
-# Register your models here.
-class OrderItemInline(admin.TabularInline):
-    model = OrderItem
-
-class OrderAdmin(admin.ModelAdmin):
-    inlines = [
-        OrderItemInline
-    ]
-
-admin.site.register(Order, OrderAdmin)
+# Modelos (tablas) las cuales se pueden visualizar en el panel de Admin
 admin.site.register(User)
-admin.site.register(Test)
-admin.site.register(Product)
