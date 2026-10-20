@@ -34,6 +34,7 @@ INSTALLED_APPS = [
     'corsheaders',              # Accceso a los Endpoints desde otros dominios
 ]
 
+AUTH_USER_MODEL = 'binp_api.User'
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
@@ -126,7 +127,6 @@ USE_TZ = True
 STATIC_URL = 'static/'
 
 
-AUTH_USER_MODEL = 'binp_api.User'
 
 
 REST_FRAMEWORK = {
