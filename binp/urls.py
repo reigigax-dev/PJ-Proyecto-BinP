@@ -1,8 +1,6 @@
 from django.contrib import admin
 from django.urls import path, include, re_path
-from rest_framework_simplejwt.views import (
-    TokenObtainPairView, TokenRefreshView,
-)
+from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView, TokenVerifyView
 from drf_spectacular.views import (
     SpectacularAPIView,
 #   SpectacularRedocView,
@@ -18,6 +16,7 @@ urlpatterns = [
 
     # Acceso a endpoints de sesion por token
     path('api/v1/auth/token/', TokenObtainPairView.as_view(), name='token_obtain'),
+    path('api/v1/auth/token/validate/', TokenObtainPairView.as_view(), name='token_obtain'),
     path('api/v1/auth/token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
 
     # Acceso a la documentacion de los endpoints de la API

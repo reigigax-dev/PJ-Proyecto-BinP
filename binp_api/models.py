@@ -1,11 +1,16 @@
-import uuid
 from django.db import models
 from django.utils import timezone
 from django.contrib.auth.models import UserManager, AbstractBaseUser, PermissionsMixin
 
+def get_actual_datetime_zone():
+    now = timezone.now()
+    actual_local_time = timezone.localtime(now)
+    return actual_local_time
 
-# Modificacion de la validacion de la tabla USUARIO (User),
-# para que este sea validado segun su email y no por un nombre de usuario
+# Modificacion de la logica de creacion de USUARIOS y SUPERUSUARIOS:
+#       Esta personalizacion permite verificar que datos requiere un usuario
+#       o super usuario al ser creado  
+
 class CustomUserManager(UserManager):
     def _create_user(self, email, password, **extra_fields):
         if not email:
@@ -27,15 +32,171 @@ class CustomUserManager(UserManager):
         extra_fields.setdefault('is_superuser', True)
         return self._create_user(email, password, **extra_fields)
 
+
+
+
+# TABLA DE HORARIO (22-10)
+#  REQUERIDOS:
+#  - id*                (generado automaticamente)
+#  - dia_inicio_semana  (start_week_day)
+#  - dia_termino_semana (end_week_day)
+#  - hora_apertura      (hour_open)
+#  - hora_cierre        (hour_closed)
+
+class Schedule(models.Model):
+    class WeekDayChoice(models.TextChoices):
+        MONDAY = 'Lunes'
+        TUESDAY = 'Martes'
+        WEDNESDAY = 'Miercoles'
+        THURSDAY = 'Jueves'
+        FRIDAY = 'Viernes'
+        SATURDAY = 'Sabado'
+        SUNDAY = 'Domingo'
+
+    # Requeridos
+    start_week_day = models.CharField(
+        blank=False,
+        null=False,
+        max_length=10,
+        choices=WeekDayChoice.choices,
+        default=WeekDayChoice.MONDAY,
+    )
+    end_week_day = models.CharField(
+        blank=False,
+        null=False,
+        max_length=10,
+        choices=WeekDayChoice.choices,
+        default=WeekDayChoice.FRIDAY,
+    )
+    hour_open = models.TimeField(blank=False, null= False)
+    hour_closed = models.TimeField(blank=False, null=False)
+
+
+# TABLA DE BODEGA (22-10)
+#  REQUERIDOS:
+#  - id*                (generado automaticamente)
+#  - n_piso*            (floor_number)
+#  - area_asignada*     (assigned_area)
+#  - ubicacion_fisica*  (physical_location)
+#  
+#  OPCIONALES:
+#  - id_horario         (foreginkey de tabla)
+
+class Vault(models.Model):
+    # Requeridos
+    floor_number = models.SmallIntegerField(null=False, blank=False)
+    assigned_area = models.CharField(null=False, max_length=250)
+    physical_loaction = models.CharField(null=False, max_length=350)
+
+    # Foreign Keys (PK de tablas relacionadas)
+    id_schedule = models.ForeignKey(
+        Schedule,
+        null=True,
+        on_delete=models.CASCADE,
+    )
+
+
+# TABLA DE ITEM (20-10)
+#  REQUERIDOS:
+#  - id*              (generado automaticamente)
+#  - nombre*          (name)
+#  - tipo*            (type)
+#  - condicion*       (condition)
+#  - estado*          (status)
+#  - cantidad*        (amount)
+#  - fecha_ingresado* (date_registered)
+#
+#  OPCIONALES:
+#  - descripcion      (description)
+
+class Item(models.Model):
+    class StatusChoice(models.TextChoices):
+        ON_LOAN = 'En Prestamo',
+        AVAILABLE = 'Disponible',
+        UNAVAILABLE = 'Agotado',
+
+    class ConditionChoice(models.TextChoices):
+        BAD = 'Mal',
+        REGULAR = 'Regular',
+        GOOD = 'Buen',
+        VERY_GOOD = 'Muy buen',
+        EXCELENT = 'Exelente',
+    
+    # Requeridos
+    name = models.CharField(null=False, blank=False, max_length=250)
+    type = models.CharField(null=False, blank=False, max_length=150)
+    condition = models.CharField(
+        null=False,
+        blank=False,
+        choices=ConditionChoice.choices,
+        default=ConditionChoice.GOOD,
+        max_length=10
+    )
+    status = models.CharField(
+        null=False,
+        blank=False,
+        choices=StatusChoice.choices,
+        default=StatusChoice.AVAILABLE,
+        max_length=150
+    )
+    amount = models.PositiveSmallIntegerField(null=False, blank=False, default=1)
+    date_registered = models.DateTimeField(blank=False, null=False, default=get_actual_datetime_zone)
+
+    # Opcionales
+    description = models.CharField(null=True, blank=True, max_length=500)
+
+
+# TABLA DE FUNCIONARIO (20-10)
+#  REQUERIDOS:
+#  - id*              (generado automaticamente)
+#  - rut*             (rut)
+#  - nombres*         (first_names)
+#  - apellidos*       (last_names)
+#  - correo*          (email)
+#  - programa*        (program)
+#  
+#  OPCIONALES:
+#  - id_basededatos   (foreignkey de tabla)
+
+class Worker(models.Model):
+    # Requeridos
+    rut = models.CharField(blank=False, null=False, max_length=9)
+    first_names = models.CharField(blank=False, null=False, max_length=250)
+    last_names = models.CharField(blank=False, null=False, max_length=250)
+    email = models.CharField(blank=False, null=False, max_length=350)
+    program = models.CharField(blank=False, null=False, max_length=200)
+
+    # Opcionales
+    # Foreign Key (PK de tablas relacionadas)
+    # id_database = models.ForeignKey(DataBase, on_delete=models.CASCADE)
+
+
+
+
+# TABLA DE USUARIO (Tabla 'User' personalizada - 20-10)
+#  REQUERIDOS:
+#  - id*              (generado automaticamente)
+#  - nombres          (first_names)
+#  - apellidos        (last_names)
+#  - correo*          (email)
+#  - contraseña*      (password)
+#  - activo*          (is_active)
+#  - es_admin*        (is_staff)
+#  - super_usuario*   (is_superuser)
+#  - fecha_creado*    (date_joined)
+#  
+#  OPCIONALES:
+#  - ultima_sesion    (last_login)
+
 class User(AbstractBaseUser, PermissionsMixin):
-    email = models.EmailField(blank=False, unique=True)
-    name = models.CharField(max_length=255, blank=True, default='')
-
-    is_active = models.BooleanField(default=True)
-    is_superuser = models.BooleanField(default=False)
-    is_staff = models.BooleanField(default=False)
-
-    date_joined = models.DateTimeField(default=timezone.now)
+    # Requeridos
+    email = models.EmailField(blank=False, null=False, unique=True)
+    is_active = models.BooleanField(blank=False, null=False, default=True)
+    is_superuser = models.BooleanField(blank=False, null=False, default=False)
+    is_staff = models.BooleanField(blank=False, null=False, default=False)
+    date_joined = models.DateTimeField(blank=False, null=False, default=get_actual_datetime_zone)
+    
+    # Opcionales
     last_login = models.DateTimeField(blank=True, null=True)
 
     objects = CustomUserManager()
@@ -53,6 +214,48 @@ class User(AbstractBaseUser, PermissionsMixin):
     
     def get_short_name(self):
         return self.name or self.email.split('@')[0]
+
+
+# TABLA DE INVENTARIO (20-10)
+#  REQUERIDOS:
+#  - id*              (generado automaticamente)
+#  - id_item*         (foreignkey de tabla)
+#  - id_bodega*       (foreignkey de tabla)
+#  - id_cuenta*       (foreignkey de tabla)
+
+class Inventory(models.Model):
+    # Requeridos
+    # Foreign Key (PK de tabas relacionadas)
+    id_item = models.ForeignKey(Item, on_delete=models.CASCADE)
+    id_vault = models.ForeignKey(Vault, on_delete=models.CASCADE)
+    id_user = models.ForeignKey(User, on_delete=models.CASCADE)
+
+
+# TABLA DE PRESTAMO (20-10)
+#  REQUERIDOS:
+#  - id*                    (generado automaticamente)
+#  - creacion_prestamo*     (loan_creation)
+#  - retorno_prestamo*      (loan_return)
+#  - cantidad_items*        (item_amount)
+#  - id_item*               (foreignkey de tabla)
+#  - id_cuenta*             (foreignkey de tabla)
+#  - id_funcionario*        (foreignkey de tabla)
+# 
+#  OPCIONALES:
+#  - motivo_prestamo       (loan_motive)
+
+class ItemLoan(models.Model):
+    # Requeridos
+    loan_creation = models.DateTimeField(blank=False, null=False, default=get_actual_datetime_zone())
+    loan_return = models.DateTimeField(blank=False, null=False)
+    item_amount = models.PositiveSmallIntegerField(blank=False, null=False)
+    # Foreign Key (ID de las tablas relacionadas)
+    id_item = models.ForeignKey(Item, on_delete=models.CASCADE)
+    id_user = models.ForeignKey(User, on_delete=models.CASCADE)
+    id_worker = models.ForeignKey(Worker, on_delete=models.CASCADE)
+
+    # Opcionales
+    loan_motive = models
 
 """
 MODELOS DE LAS BASE DE DATOS
