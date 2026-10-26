@@ -1,7 +1,83 @@
 from django.db import transaction
 from rest_framework import serializers
-#from .models import (Test, Product, Order, OrderItem, User)
+from .models import (
+    User, Worker,
+    Item, Loan, LoanItems,
+    Vault, Inventory,
+    Schedule,
+)
 from datetime import datetime, timezone
+
+class UserSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = (
+            'id',
+            # 'password',
+            'email',
+            'is_active',
+            'is_superuser',
+            'is_staff',
+            'date_joined',
+            'last_login',
+            'groups',
+            'user_permissions',
+        )
+
+
+class WorkerSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Worker
+        fields = (
+            'id',
+            # 'rut',
+            'first_names',
+            'last_names',
+            'email',
+            'program',
+        )
+
+
+class ItemSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Item
+        fields = '__all__'
+
+
+class LoanSerializer(serializers.ModelSerializer):
+    item_name = serializers.CharField(source='item.name')
+    class Meta:
+        model = Loan
+        fields = (
+            '__all__',
+            'item_name',
+        )
+
+
+class LoanItemSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = LoanItems
+        fields = '__all__'
+
+
+class InventorySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Inventory
+        fields = '__all__'
+
+
+class VaultSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Vault
+        fields = '__all__'
+
+
+class ScheduleSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Schedule
+        fields = '__all__'
+
+
 
 """
 EJEMPLO DE LA UTILIZACION DE SERIALIZERS PARA LA RESPUESTA DE LOS ENDPOINTS (JSON'S)

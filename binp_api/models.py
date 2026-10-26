@@ -72,30 +72,6 @@ class Schedule(models.Model):
     hour_closed = models.TimeField(blank=False, null=False)
 
 
-# TABLA DE BODEGA (22-10)
-#  REQUERIDOS:
-#  - id*                (generado automaticamente)
-#  - n_piso*            (floor_number)
-#  - area_asignada*     (assigned_area)
-#  - ubicacion_fisica*  (physical_location)
-#  
-#  OPCIONALES:
-#  - id_horario         (foreginkey de tabla)
-
-class Vault(models.Model):
-    # Requeridos
-    floor_number = models.SmallIntegerField(null=False, blank=False)
-    assigned_area = models.CharField(null=False, max_length=250)
-    physical_loaction = models.CharField(null=False, max_length=350)
-
-    # Foreign Keys (PK de tablas relacionadas)
-    id_schedule = models.ForeignKey(
-        Schedule,
-        null=True,
-        on_delete=models.CASCADE,
-    )
-
-
 # TABLA DE ITEM (20-10)
 #  REQUERIDOS:
 #  - id*              (generado automaticamente)
@@ -146,6 +122,46 @@ class Item(models.Model):
     description = models.CharField(null=True, blank=True, max_length=500)
 
 
+# TABLA DE BODEGA (26-10)
+#  REQUERIDOS:
+#  - id*                (generado automaticamente)
+#  - n_piso*            (floor_number)
+#  - area_asignada*     (assigned_area)
+#  - ubicacion_fisica*  (physical_location)
+#  
+#  OPCIONALES:
+#  - id_horario         (foreginkey de tabla)
+
+class Vault(models.Model):
+    # Requeridos
+    floor_number = models.SmallIntegerField(null=False, blank=False)
+    assigned_area = models.CharField(null=False, max_length=250)
+    physical_loaction = models.CharField(null=False, max_length=350)
+
+    # Asocioacion de Muchos a Muchos
+    items = models.ManyToManyField(Item, through='Inventory')
+
+    # Foreign Keys (PK de tablas relacionadas)
+    id_schedule = models.ForeignKey(
+        Schedule,
+        null=True,
+        on_delete=models.CASCADE,
+    )
+
+
+# TABLA DE INVENTARIO (26-10)
+#  REQUERIDOS:
+#  - id*              (generado automaticamente)
+#  - id_item*         (foreignkey de tabla)
+#  - id_bodega*       (foreignkey de tabla)
+
+class Inventory(models.Model):
+    # Requeridos
+    # Foreign Key (PK de tabas relacionadas)
+    id_item = models.ForeignKey(Item, on_delete=models.CASCADE)
+    id_vault = models.ForeignKey(Vault, on_delete=models.CASCADE)
+
+
 # TABLA DE FUNCIONARIO (20-10)
 #  REQUERIDOS:
 #  - id*              (generado automaticamente)
@@ -169,8 +185,6 @@ class Worker(models.Model):
     # Opcionales
     # Foreign Key (PK de tablas relacionadas)
     # id_database = models.ForeignKey(DataBase, on_delete=models.CASCADE)
-
-
 
 
 # TABLA DE USUARIO (Tabla 'User' personalizada - 20-10)
@@ -216,46 +230,57 @@ class User(AbstractBaseUser, PermissionsMixin):
         return self.email.split('@')[0]
 
 
-# TABLA DE INVENTARIO (20-10)
-#  REQUERIDOS:
-#  - id*              (generado automaticamente)
-#  - id_item*         (foreignkey de tabla)
-#  - id_bodega*       (foreignkey de tabla)
-#  - id_cuenta*       (foreignkey de tabla)
-
-class Inventory(models.Model):
-    # Requeridos
-    # Foreign Key (PK de tabas relacionadas)
-    id_item = models.ForeignKey(Item, on_delete=models.CASCADE)
-    id_vault = models.ForeignKey(Vault, on_delete=models.CASCADE)
-    id_user = models.ForeignKey(User, on_delete=models.CASCADE)
-
-
-# TABLA DE PRESTAMO (20-10)
+# TABLA DE PRESTAMO (26-10)
 #  REQUERIDOS:
 #  - id*                    (generado automaticamente)
 #  - creacion_prestamo*     (loan_creation)
-#  - retorno_prestamo*      (loan_return)
-#  - cantidad_items*        (item_amount)
-#  - id_item*               (foreignkey de tabla)
-#  - id_cuenta*             (foreignkey de tabla)
+#  - cantidad_total_items*  (total_item_amount)
+#  - prestatario*           (borrower)
 #  - id_funcionario*        (foreignkey de tabla)
 # 
 #  OPCIONALES:
 #  - motivo_prestamo       (loan_motive)
 
-class ItemLoan(models.Model):
+class Loan(models.Model):
     # Requeridos
     loan_creation = models.DateTimeField(blank=False, null=False, default=get_actual_datetime_zone())
-    loan_return = models.DateTimeField(blank=False, null=False)
-    item_amount = models.PositiveSmallIntegerField(blank=False, null=False)
+    total_item_amount = models.PositiveSmallIntegerField(blank=False, null=False)
+    borrower = models.PositiveSmallIntegerField(blank=False, null=False)
+
+    # Asocioacion de Muchos a Muchos
+    loan_items = models.ManyToManyField(Item, through='LoanItems')
+
     # Foreign Key (ID de las tablas relacionadas)
-    id_item = models.ForeignKey(Item, on_delete=models.CASCADE)
     id_user = models.ForeignKey(User, on_delete=models.CASCADE)
-    id_worker = models.ForeignKey(Worker, on_delete=models.CASCADE)
 
     # Opcionales
-    loan_motive = models
+    loan_motive = models.CharField(blank=True, null=True, max_length=500)
+
+
+# TABLA DE ITEMS DE PRESTAMO (26-10)
+#  REQUERIDOS:
+#  - id*                (generado automaticamente)
+#  - retorno_item*      (loan_return)
+#  - cantidad_items*    (item_amount)
+#  - id_item*           (foreignkey de tabla)
+#  
+#  OPCIONALES:
+#  - mensaje            (message)
+
+class LoanItems(models.Model):
+    # Requeridos
+    loan_return = models.DateTimeField(blank=False, null=False)
+    item_amount = models.PositiveSmallIntegerField(blank=False, null=False)
+
+    # Foreign Key (ID de las tablas relacionadas)
+    id_item = models.ForeignKey(Item, on_delete=models.CASCADE)
+    id_loan = models.ForeignKey(Loan, on_delete=models.CASCADE)
+
+    # Opcionales
+    message = models.CharField(blank=True, null=True, max_length=500)
+
+
+
 
 """
 MODELOS DE LAS BASE DE DATOS

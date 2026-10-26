@@ -10,18 +10,61 @@ from rest_framework.pagination import PageNumberPagination, LimitOffsetPaginatio
 from rest_framework.permissions import IsAuthenticated, IsAdminUser, AllowAny
 from django_filters.rest_framework import DjangoFilterBackend
 from .serializers import (
-    TestSeralizer,
-    ProductSerializer, ProductInfoSerializer,
-    OrderSerializer, OrderItemSerializer, OrderCreateSerializer,
-    UserSerializer
+    UserSerializer, WorkerSerializer,
+    ItemSerializer, LoanSerializer, LoanItemSerializer,
+    VaultSerializer, InventorySerializer,
+    ScheduleSerializer,
 )
 from .models import (
-    Test,
-    Product,
-    Order, OrderItem,
-    User
+    User, Worker,
+    Item, Loan, LoanItems,
+    Vault, Inventory,
+    Schedule,
 )
-from .filters import ProductFilter, InStockFilterBackend, OrderFilter
+#from .filters import ProductFilter, InStockFilterBackend, OrderFilter
+
+
+
+class UserListAPIView(generics.ListAPIView):
+    queryset = User.objects.all()
+    serializer_class = UserSerializer
+
+
+class WorkerListAPIView(generics.ListAPIView):
+    queryset = Worker.objects.all()
+    serializer_class = WorkerSerializer
+
+
+class ItemListAPIView(generics.ListAPIView):
+    queryset = Item.objects.all()
+    serializer_class = ItemSerializer
+
+
+class LoanListAPIView(generics.ListAPIView):
+    queryset = Loan.objects.all()
+    serializer_class = LoanSerializer
+
+
+class LoanItemsListAPIView(generics.ListAPIView):
+    queryset = LoanItems.objects.all()
+    serializer_class = LoanItemSerializer
+
+
+class InventoryListAPIView(generics.ListAPIView):
+    queryset = Inventory.objects.all()
+    serializer_class = InventorySerializer
+
+
+class VaultListAPIView(generics.ListAPIView):
+    queryset = Vault.objects.all()
+    serializer_class = VaultSerializer
+
+
+class ScheduleListAPIView(generics.ListAPIView):
+    queryset = Schedule.objects.all()
+    serializer_class = ScheduleSerializer
+
+
 
 """
 EJEMPLOS DE VISTAS DE LOS ENDPOINTS DE LAS API'S

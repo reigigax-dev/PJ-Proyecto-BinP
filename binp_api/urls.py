@@ -1,9 +1,31 @@
 from django.urls import path
-#from . import views
+from . import views
 from rest_framework.routers import DefaultRouter
 
 urlpatterns = [
+    # Endpoints de la tabla CUENTA
+    path('users/accounts/', views.UserListAPIView.as_view(), name='account-list'),
 
+    # Endpoints de la tabla FUNCIONARIO
+    path('users/', views.WorkerListAPIView.as_view(), name='user-list'),
+
+    # Endpoints de la tabla ITEM
+    path('items/', views.ItemListAPIView.as_view(), name='item-list'),
+
+    # Endpoints de la tabla LOAN
+    path('items/loans/', views.LoanListAPIView.as_view(), name='loan-list'),
+
+    # Endpoints de la tabla LOANITEMS
+    path('items/loans/details/', views.LoanItemsListAPIView.as_view(), name='loan-item-list'),
+
+    # Endpoints de la tabla INVENTORY
+    path('vaults/inventorys/', views.InventoryListAPIView.as_view(), name='intentory-list'),
+
+    # Endpoints de la tabla VAULT
+    path('vaults/', views.VaultListAPIView.as_view(), name='intentory-list'),
+
+    # Endpoints de la tabla SCHEDULE
+    path('vaults/schedules/', views.ScheduleListAPIView.as_view(), name='intentory-list'),
 ]
 
 """
