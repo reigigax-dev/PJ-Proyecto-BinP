@@ -2,10 +2,7 @@ from django.db import models
 from django.utils import timezone
 from django.contrib.auth.models import UserManager, AbstractBaseUser, PermissionsMixin
 
-def get_actual_datetime_zone():
-    now = timezone.now()
-    actual_local_time = timezone.localtime(now)
-    return actual_local_time
+
 
 # Modificacion de la logica de creacion de USUARIOS y SUPERUSUARIOS:
 #       Esta personalizacion permite verificar que datos requiere un usuario
@@ -116,7 +113,7 @@ class Item(models.Model):
         max_length=150
     )
     amount = models.PositiveSmallIntegerField(null=False, blank=False, default=1)
-    date_registered = models.DateTimeField(blank=False, null=False, default=get_actual_datetime_zone)
+    date_registered = models.DateTimeField(blank=False, null=False, default=timezone.now)
 
     # Opcionales
     description = models.CharField(null=True, blank=True, max_length=500)
@@ -208,7 +205,7 @@ class User(AbstractBaseUser, PermissionsMixin):
     is_active = models.BooleanField(blank=False, null=False, default=True)
     is_superuser = models.BooleanField(blank=False, null=False, default=False)
     is_staff = models.BooleanField(blank=False, null=False, default=False)
-    date_joined = models.DateTimeField(blank=False, null=False, default=get_actual_datetime_zone)
+    date_joined = models.DateTimeField(blank=False, null=False, default=timezone.now)
     
     # Opcionales
     last_login = models.DateTimeField(blank=True, null=True)
@@ -243,7 +240,7 @@ class User(AbstractBaseUser, PermissionsMixin):
 
 class Loan(models.Model):
     # Requeridos
-    loan_creation = models.DateTimeField(blank=False, null=False, default=get_actual_datetime_zone())
+    loan_creation = models.DateTimeField(blank=False, null=False, default=timezone.now)
     total_item_amount = models.PositiveSmallIntegerField(blank=False, null=False)
     borrower = models.PositiveSmallIntegerField(blank=False, null=False)
 
