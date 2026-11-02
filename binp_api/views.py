@@ -10,10 +10,17 @@ from rest_framework.pagination import PageNumberPagination, LimitOffsetPaginatio
 from rest_framework.permissions import IsAuthenticated, IsAdminUser, AllowAny
 from django_filters.rest_framework import DjangoFilterBackend
 from .serializers import (
-    UserSerializer, WorkerSerializer,
-    ItemSerializer, LoanSerializer, LoanItemSerializer,
-    VaultSerializer, InventorySerializer,
-    ScheduleSerializer,
+    # GET Serializers
+    UserGetSerializer, WorkerGetSerializer,
+    ItemGetSerializer, LoanGetSerializer, LoanItemGetSerializer,
+    VaultGetSerializer, InventoryGetSerializer,
+    ScheduleGetSerializer,
+    
+    # POST Serializers
+    UserPostSerializer, WorkerPostSerializer,
+    ItemPostSerializer, LoanPostSerializer, LoanItemsPostSerializer,
+    VaultPostSerializer, InventoryPostSerializer,
+    SchedulePostSerializer,
 )
 from .models import (
     User, Worker,
@@ -24,46 +31,71 @@ from .models import (
 #from .filters import ProductFilter, InStockFilterBackend, OrderFilter
 
 
-
+# GET Endpoints - (LIST)
 class UserListAPIView(generics.ListAPIView):
     queryset = User.objects.all()
-    serializer_class = UserSerializer
-
+    serializer_class = UserGetSerializer
 
 class WorkerListAPIView(generics.ListAPIView):
     queryset = Worker.objects.all()
-    serializer_class = WorkerSerializer
-
+    serializer_class = WorkerGetSerializer
 
 class ItemListAPIView(generics.ListAPIView):
     queryset = Item.objects.all()
-    serializer_class = ItemSerializer
-
+    serializer_class = ItemGetSerializer
 
 class LoanListAPIView(generics.ListAPIView):
     queryset = Loan.objects.all()
-    serializer_class = LoanSerializer
-
+    serializer_class = LoanGetSerializer
 
 class LoanItemsListAPIView(generics.ListAPIView):
     queryset = LoanItems.objects.all()
-    serializer_class = LoanItemSerializer
-
+    serializer_class = LoanItemGetSerializer
 
 class InventoryListAPIView(generics.ListAPIView):
     queryset = Inventory.objects.all()
-    serializer_class = InventorySerializer
-
+    serializer_class = InventoryGetSerializer
 
 class VaultListAPIView(generics.ListAPIView):
     queryset = Vault.objects.all()
-    serializer_class = VaultSerializer
-
+    serializer_class = VaultGetSerializer
 
 class ScheduleListAPIView(generics.ListAPIView):
     queryset = Schedule.objects.all()
-    serializer_class = ScheduleSerializer
+    serializer_class = ScheduleGetSerializer
 
+
+# POST Endpoints
+#   [CREATE]
+class UserCreateAPIView(generics.CreateAPIView):
+    serializer_class = UserPostSerializer
+
+class WorkerCreateAPIView(generics.CreateAPIView):
+    serializer_class = WorkerPostSerializer
+
+class ItemCreateAPIView(generics.CreateAPIView):
+    serializer_class = ItemPostSerializer
+
+class LoanCreateAPIView(generics.CreateAPIView):
+    serializer_class = LoanPostSerializer
+
+class LoanItemsCreateAPIView(generics.CreateAPIView):
+    serializer_class = LoanItemsPostSerializer
+
+class InventoryCreateAPIView(generics.CreateAPIView):
+    serializer_class = InventoryPostSerializer
+
+class VaultCreateAPIView(generics.CreateAPIView):
+    serializer_class = VaultPostSerializer
+
+class ScheduleCreateAPIView(generics.CreateAPIView):
+    serializer_class = SchedulePostSerializer
+
+#   [EDIT - UPDATE]
+class UserEditAPIVIew(generics.RetrieveUpdateAPIView):
+    queryset = User.objects.all()
+    serializer_class = UserGetSerializer
+    lookup_url_kwarg = 'account'
 
 
 """

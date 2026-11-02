@@ -8,24 +8,26 @@ from .models import (
 )
 from datetime import datetime, timezone
 
-class UserSerializer(serializers.ModelSerializer):
+# GET SERIALAIZERS
+class UserGetSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = (
             'id',
-            # 'password',
+            'password',
             'email',
-            'is_active',
-            'is_superuser',
+            # 'is_superuser',
             'is_staff',
+            'is_active',
             'date_joined',
             'last_login',
-            'groups',
-            'user_permissions',
+            'configuration',
+            # 'worker_fk',
+            # 'groups',
+            # 'user_permissions',
         )
 
-
-class WorkerSerializer(serializers.ModelSerializer):
+class WorkerGetSerializer(serializers.ModelSerializer):
     class Meta:
         model = Worker
         fields = (
@@ -37,8 +39,7 @@ class WorkerSerializer(serializers.ModelSerializer):
             'program',
         )
 
-
-class ItemSerializer(serializers.ModelSerializer):
+class ItemGetSerializer(serializers.ModelSerializer):
     class Meta:
         model = Item
         fields = (
@@ -52,23 +53,30 @@ class ItemSerializer(serializers.ModelSerializer):
             'description',
         )
 
+class CutomItemGetSerializerForLoan(serializers.ModelSerializer):
+    class Meta:
+        model = Item
+        fields = (
+            'id',
+            'name',
+            'amount',
+        )
 
-class LoanSerializer(serializers.ModelSerializer):
-    loan_items = ItemSerializer(many=True, read_only=True)
+class LoanGetSerializer(serializers.ModelSerializer):
+    loan_items = CutomItemGetSerializerForLoan(many=True, read_only=True)
     class Meta:
         model = Loan
         fields = (
             'id',
+            'loan_items',
             'loan_creation',
             'total_item_amount',
-            'borrower',
+            'borrower_fk',
             'loan_motive',
-            'id_user',
-            'loan_items',
+            'user_fk',
         )
 
-
-class LoanItemSerializer(serializers.ModelSerializer):
+class LoanItemGetSerializer(serializers.ModelSerializer):
     class Meta:
         model = LoanItems
         fields = (
@@ -76,22 +84,20 @@ class LoanItemSerializer(serializers.ModelSerializer):
             'loan_return',
             'item_amount',
             'message',
-            'id_item',
-            'id_loan',
+            'item_fk',
+            'loan_fk',
         )
 
-
-class InventorySerializer(serializers.ModelSerializer):
+class InventoryGetSerializer(serializers.ModelSerializer):
     class Meta:
         model = Inventory
         fields = (
             'id',
-            'id_item',
-            'id_vault',
+            'item_fk',
+            'vault_fk',
         )
 
-
-class VaultSerializer(serializers.ModelSerializer):
+class VaultGetSerializer(serializers.ModelSerializer):
     class Meta:
         model = Vault
         fields = (
@@ -99,16 +105,113 @@ class VaultSerializer(serializers.ModelSerializer):
             'floor_number',
             'assigned_area',
             'physical_loaction',
-            'id_schedule',
+            'schedule_fk',
             'items',
         )
 
-
-class ScheduleSerializer(serializers.ModelSerializer):
+class ScheduleGetSerializer(serializers.ModelSerializer):
     class Meta:
         model = Schedule
         fields = (
             'id',
+            'start_week_day',
+            'end_week_day',
+            'hour_open',
+            'hour_closed',
+        )
+
+
+
+# POST SERIALIZERS
+class UserPostSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = (
+            'worker_fk',
+            'email',
+            'password',
+            'configuration',
+            # 'is_superuser',
+            # 'is_staff',
+            # 'is_active',
+            # 'date_joined',
+            # 'last_login',
+            # 'groups',
+            # 'user_permissions',
+        )
+    
+    def create(self, validated_data):
+        return User.objects.create_user(**validated_data)
+
+class WorkerPostSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Worker
+        fields = (
+            'rut',
+            'first_names',
+            'last_names',
+            'email',
+            'program',
+        )
+
+class ItemPostSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Item
+        fields = (
+            'name',
+            'type',
+            'condition',
+            'status',
+            'amount',
+            'description',
+        )
+
+class LoanPostSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Loan
+        fields = (
+            'loan_items',
+            # 'loan_creation',
+            'total_item_amount',
+            'borrower_fk',
+            'loan_motive',
+            'user_fk',
+        )
+
+class LoanItemsPostSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = LoanItems
+        fields = (
+            'item_fk',
+            'item_amount',
+            'message',
+            # 'loan_fk',
+            'loan_return',
+        )
+
+class InventoryPostSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Inventory
+        fields = (
+            'item_fk',
+            'vault_fk',
+        )
+
+class VaultPostSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Vault
+        fields = (
+            'floor_number',
+            'assigned_area',
+            'physical_loaction',
+            'schedule_fk',
+            'items',
+        )
+
+class SchedulePostSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Schedule
+        fields = (
             'start_week_day',
             'end_week_day',
             'hour_open',

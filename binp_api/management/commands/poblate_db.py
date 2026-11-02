@@ -7,8 +7,9 @@ Ubicación:
 
 Uso:
     python manage.py seed_data
-    python manage.py seed_data --clear                      # borra los datos previos antes de insertar
-    python manage.py seed_data --user-email admin@mail.com  # usuario que registra los préstamos
+    python manage.py seed_data --clear          # borra los datos previos antes de insertar
+    python manage.py seed_data --create-users   # crea usuarios de prueba asociados a funcionarios
+    python manage.py seed_data --user-email admin@mail.com  # usa solo ese usuario en los préstamos
 """
 from datetime import time, timedelta
 
@@ -18,46 +19,44 @@ from django.utils import timezone
 
 from ...models import Schedule, Item, Vault, Inventory, Worker, User, Loan, LoanItems
 
+TEST_PASSWORD = "Prueba123!"
+
 
 class Command(BaseCommand):
-    help = "Genera registros de prueba para todas las tablas (excepto User)."
+    help = "Genera registros de prueba para todas las tablas (User solo con --create-users)."
 
     def add_arguments(self, parser):
         parser.add_argument(
             "--clear",
             action="store_true",
-            help="Elimina los registros existentes de las tablas antes de insertar.",
+            help="Elimina los registros existentes antes de insertar (no borra usuarios).",
+        )
+        parser.add_argument(
+            "--create-users",
+            action="store_true",
+            help=f"Crea usuarios de prueba vinculados a funcionarios (contraseña: {TEST_PASSWORD}).",
         )
         parser.add_argument(
             "--user-email",
             type=str,
             default=None,
-            help="Email del usuario existente que se asigna a los préstamos (Loan).",
+            help="Email de un usuario existente para asignarle todos los préstamos.",
         )
 
     # ------------------------------------------------------------------ #
-    def get_user(self, email):
-        """Loan requiere un User. Se usa uno existente."""
+    def get_registrars(self, email, all_users):
+        """Usuarios que registran los préstamos (Loan.user_fk)."""
         if email:
             try:
-                return User.objects.get(email=email)
+                return [User.objects.get(email=email)]
             except User.DoesNotExist:
                 raise CommandError(f"No existe un usuario con email '{email}'.")
-
-        user = User.objects.filter(is_superuser=True).first() or User.objects.first()
-        if user is None:
-            raise CommandError(
-                "No hay usuarios en la base de datos. Crea uno primero con "
-                "'python manage.py createsuperuser' o indica --user-email."
-            )
-        return user
+        # Preferentemente cuentas staff; si no hay, cualquier usuario.
+        return [u for u in all_users if u.is_staff] or all_users
 
     # ------------------------------------------------------------------ #
     @transaction.atomic
     def handle(self, *args, **options):
-        user = self.get_user(options["user_email"])
-        self.stdout.write(f"Usando usuario: {user.email}")
-
         if options["clear"]:
             self.stdout.write(self.style.WARNING("Eliminando datos existentes..."))
             LoanItems.objects.all().delete()
@@ -65,8 +64,10 @@ class Command(BaseCommand):
             Inventory.objects.all().delete()
             Vault.objects.all().delete()
             Item.objects.all().delete()
-            Worker.objects.all().delete()
             Schedule.objects.all().delete()
+            # User.worker_fk usa CASCADE: borrar un Worker borraría su usuario.
+            # Por eso solo se eliminan los funcionarios sin cuenta asociada.
+            Worker.objects.filter(user__isnull=True).delete()
 
         D = Schedule.WeekDayChoice
         S = Item.StatusChoice
@@ -86,10 +87,10 @@ class Command(BaseCommand):
             (D.MONDAY,    D.SUNDAY,    time(8, 0),   time(22, 0)),
             (D.TUESDAY,   D.FRIDAY,    time(8, 15),  time(16, 45)),
         ]
-        schedules = Schedule.objects.bulk_create([
-            Schedule(start_week_day=s, end_week_day=e, hour_open=o, hour_closed=c)
+        schedules = [
+            Schedule.objects.create(start_week_day=s, end_week_day=e, hour_open=o, hour_closed=c)
             for s, e, o, c in schedule_data
-        ])
+        ]
         self.stdout.write(self.style.SUCCESS(f"  ✔ {len(schedules)} horarios"))
 
         # ------------------------------ ITEM (15) ------------------------------- #
@@ -111,13 +112,13 @@ class Command(BaseCommand):
             ("Monitor Dell 24\"",              "Computación",  C.VERY_GOOD, S.AVAILABLE,   12, 20,  "Full HD, entrada HDMI y DisplayPort"),
             ("Mancuernas 5kg (par)",           "Deportes",     C.REGULAR,   S.UNAVAILABLE, 2,  500, "Desgaste en el agarre"),
         ]
-        items = Item.objects.bulk_create([
-            Item(
+        items = [
+            Item.objects.create(
                 name=n, type=t, condition=c, status=s, amount=a,
                 date_registered=now - timedelta(days=d), description=desc,
             )
             for n, t, c, s, a, d, desc in item_data
-        ])
+        ]
         self.stdout.write(self.style.SUCCESS(f"  ✔ {len(items)} ítems"))
 
         # ------------------------------ VAULT (12) ------------------------------ #
@@ -136,15 +137,15 @@ class Command(BaseCommand):
             (3,  "Laboratorio de Redes",     "Tercer piso, Edificio A, sala 315",          8),
             (0,  "Eventos y Extensión",      "Planta baja, Edificio C, bodega del hall",   None),
         ]
-        vaults = Vault.objects.bulk_create([
-            Vault(
+        vaults = [
+            Vault.objects.create(
                 floor_number=f,
                 assigned_area=a,
                 physical_loaction=l,
-                id_schedule=schedules[s] if s is not None else None,
+                schedule_fk=schedules[s] if s is not None else None,
             )
             for f, a, l, s in vault_data
-        ])
+        ]
         self.stdout.write(self.style.SUCCESS(f"  ✔ {len(vaults)} bodegas"))
 
         # ---------------------------- INVENTORY (20) ---------------------------- #
@@ -156,13 +157,15 @@ class Command(BaseCommand):
             (9, 2),  (10, 9), (11, 11), (12, 11), (13, 1), (14, 5),
         ]
         inventories = Inventory.objects.bulk_create([
-            Inventory(id_item=items[i], id_vault=vaults[v])
+            Inventory(item_fk=items[i], vault_fk=vaults[v])
             for i, v in inventory_map
         ])
         self.stdout.write(self.style.SUCCESS(f"  ✔ {len(inventories)} registros de inventario"))
 
         # ----------------------------- WORKER (12) ------------------------------ #
-        # RUT sin puntos ni guion (max_length=9)
+        # RUT sin puntos ni guion (max_length=9).
+        # get_or_create por RUT: si el funcionario ya existe (por ejemplo, porque
+        # tiene un usuario asociado y no se borró con --clear) se reutiliza.
         worker_data = [
             ("123456785", "María José",      "González Pérez",    "maria.gonzalez@institucion.cl",     "Ingeniería Informática"),
             ("98765432K", "Juan Pablo",      "Muñoz Soto",        "juan.munoz@institucion.cl",         "Administración"),
@@ -177,18 +180,85 @@ class Command(BaseCommand):
             ("208765431", "Catalina Sofía",  "Pizarro Bravo",     "catalina.pizarro@institucion.cl",   "Trabajo Social"),
             ("17890123K", "Sebastián",       "Carrasco Olivares", "sebastian.carrasco@institucion.cl", "Extensión Universitaria"),
         ]
-        workers = Worker.objects.bulk_create([
-            Worker(rut=r, first_names=fn, last_names=ln, email=e, program=p)
+        workers = [
+            Worker.objects.get_or_create(
+                rut=r,
+                defaults={"first_names": fn, "last_names": ln, "email": e, "program": p},
+            )[0]
             for r, fn, ln, e, p in worker_data
-        ])
+        ]
         self.stdout.write(self.style.SUCCESS(f"  ✔ {len(workers)} funcionarios"))
+
+        # ------------------------- USER (opcional, 12) -------------------------- #
+        # Solo con --create-users. Se crea un usuario por funcionario, ya que
+        # Loan.borrower_fk ahora apunta a User (quien pide el préstamo).
+        if options["create_users"]:
+            # (índice de funcionario, es superusuario, es staff)
+            user_data = [
+                (1,  True,  True),   # Juan Pablo – Administración (superusuario)
+                (0,  False, True),   # María José – Informática
+                (9,  False, True),   # Ricardo – Mantención
+                (2,  False, False),
+                (3,  False, False),
+                (4,  False, False),
+                (5,  False, False),
+                (6,  False, False),
+                (7,  False, False),
+                (8,  False, False),
+                (10, False, False),
+                (11, False, False),
+            ]
+            # Configuraciones de ejemplo (campo opcional, texto libre de hasta 500 caracteres)
+            configs = [
+                '{"theme": "dark", "language": "es", "notifications": true}',
+                '{"theme": "light", "language": "es", "notifications": true}',
+                '{"theme": "light", "language": "es", "notifications": false}',
+                None,
+            ]
+            created = 0
+            for n, (w, is_super, is_staff) in enumerate(user_data):
+                worker = workers[w]
+                if User.objects.filter(email=worker.email).exists():
+                    continue
+                User.objects.create_user(
+                    email=worker.email,
+                    password=TEST_PASSWORD,
+                    worker_fk=worker,
+                    is_superuser=is_super,
+                    is_staff=is_staff,
+                    configuration=configs[n % len(configs)],
+                    last_login=now - timedelta(days=n, hours=n * 3) if n % 3 else None,
+                )
+                created += 1
+            self.stdout.write(self.style.SUCCESS(
+                f"  ✔ {created} usuarios creados (contraseña: {TEST_PASSWORD})"
+            ))
+
+        all_users = list(User.objects.order_by("-is_superuser", "id"))
+        if not all_users:
+            raise CommandError(
+                "No hay usuarios en la base de datos. Ejecuta el comando con "
+                "--create-users o crea uno con 'python manage.py createsuperuser'."
+            )
+        registrars = self.get_registrars(options["user_email"], all_users)
+
+        # Prestatario: el usuario vinculado al funcionario del préstamo.
+        # Si ese funcionario no tiene cuenta, se usa otro usuario (no staff si hay).
+        user_by_worker = {u.worker_fk_id: u for u in all_users if u.worker_fk_id}
+        fallback_borrowers = [u for u in all_users if not u.is_staff] or all_users
+
+        def borrower_for(worker, n):
+            return user_by_worker.get(worker.id) or fallback_borrowers[n % len(fallback_borrowers)]
+
+        self.stdout.write(f"  Registran préstamos: {', '.join(u.email for u in registrars)}")
 
         # ------------------------- LOAN + LOAN ITEMS ---------------------------- #
         # Cada préstamo agrupa uno o más ítems (tabla intermedia LoanItems).
-        # total_item_amount se calcula como la suma de las cantidades de sus ítems.
-        # borrower guarda el ID del funcionario (Worker) que pide el préstamo.
+        # total_item_amount = suma de las cantidades de sus ítems.
+        # borrower_fk = usuario que pide el préstamo (cuenta del funcionario).
+        # user_fk     = usuario que registra el préstamo (cuentas staff).
         #
-        # (índice de funcionario, días desde creación, motivo,
+        # (índice de funcionario prestatario, días desde creación, motivo,
         #   [(índice de ítem, cantidad, días hasta devolución [negativo = ya pasó], mensaje), ...])
         loan_data = [
             (0, 10, "Clases de programación", [
@@ -243,29 +313,30 @@ class Command(BaseCommand):
             ]),
         ]
 
-        loans = Loan.objects.bulk_create([
-            Loan(
+        loans = []
+        loan_items = []
+        for n, (w, days, motive, li_list) in enumerate(loan_data):
+            loan = Loan.objects.create(
                 loan_creation=now - timedelta(days=days),
-                total_item_amount=sum(amount for _, amount, _, _ in loan_items),
-                borrower=workers[w].id,
-                id_user=user,
+                total_item_amount=sum(amount for _, amount, _, _ in li_list),
+                borrower_fk=borrower_for(workers[w], n),
+                user_fk=registrars[n % len(registrars)],
                 loan_motive=motive,
             )
-            for w, days, motive, loan_items in loan_data
-        ])
-        self.stdout.write(self.style.SUCCESS(f"  ✔ {len(loans)} préstamos"))
+            loans.append(loan)
+            loan_items += [
+                LoanItems(
+                    loan_fk=loan,
+                    item_fk=items[i],
+                    item_amount=amount,
+                    loan_return=now + timedelta(days=ret),
+                    message=msg,
+                )
+                for i, amount, ret, msg in li_list
+            ]
+        LoanItems.objects.bulk_create(loan_items)
 
-        loan_items = LoanItems.objects.bulk_create([
-            LoanItems(
-                id_loan=loan,
-                id_item=items[i],
-                item_amount=amount,
-                loan_return=now + timedelta(days=ret),
-                message=msg,
-            )
-            for loan, (_, _, _, li_list) in zip(loans, loan_data)
-            for i, amount, ret, msg in li_list
-        ])
+        self.stdout.write(self.style.SUCCESS(f"  ✔ {len(loans)} préstamos"))
         self.stdout.write(self.style.SUCCESS(f"  ✔ {len(loan_items)} ítems de préstamo"))
 
         self.stdout.write(self.style.SUCCESS("\nDatos de prueba generados correctamente."))

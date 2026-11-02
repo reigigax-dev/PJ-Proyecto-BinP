@@ -138,7 +138,7 @@ class Vault(models.Model):
     items = models.ManyToManyField(Item, through='Inventory')
 
     # Foreign Keys (PK de tablas relacionadas)
-    id_schedule = models.ForeignKey(
+    schedule_fk = models.ForeignKey(
         Schedule,
         null=True,
         on_delete=models.CASCADE,
@@ -154,8 +154,8 @@ class Vault(models.Model):
 class Inventory(models.Model):
     # Requeridos
     # Foreign Key (PK de tabas relacionadas)
-    id_item = models.ForeignKey(Item, on_delete=models.CASCADE)
-    id_vault = models.ForeignKey(Vault, on_delete=models.CASCADE)
+    item_fk = models.ForeignKey(Item, on_delete=models.CASCADE)
+    vault_fk = models.ForeignKey(Vault, on_delete=models.CASCADE)
 
 
 # TABLA DE FUNCIONARIO (20-10)
@@ -180,34 +180,39 @@ class Worker(models.Model):
 
     # Opcionales
     # Foreign Key (PK de tablas relacionadas)
-    # id_database = models.ForeignKey(DataBase, on_delete=models.CASCADE)
+    # database_fk = models.ForeignKey(DataBase, on_delete=models.CASCADE)
 
 
-# TABLA DE USUARIO (Tabla 'User' personalizada - 20-10)
+# TABLA DE CUNETA (Tabla 'User' personalizada - 02-11)
 #  REQUERIDOS:
-#  - id*              (generado automaticamente)
-#  - nombres          (first_names)
-#  - apellidos        (last_names)
-#  - correo*          (email)
-#  - contraseña*      (password)
-#  - activo*          (is_active)
-#  - es_admin*        (is_staff)
-#  - super_usuario*   (is_superuser)
-#  - fecha_creado*    (date_joined)
+#  - id*                        (generado automaticamente)
+#  - contraseña*                (agregada automaticamente)
+#  - correo*                    (email)
+#  - es_superusuario*           (is_superuser)
+#  - es_admin*                  (is_staff)
+#  - esta_activo*               (is_active)
+#  - fecha_creado*              (date_joined)
+#  - id_worker                  (foreignkey de tabla)
+#  - id_user_auth_groups        (foreignkey de tabla)
+#  - id_user_auth_permissions   (foreignkey de tabla)
 #  
 #  OPCIONALES:
-#  - ultima_sesion    (last_login)
+#  - ultima_sesion              (last_login)
+#  - configuracion              (configuration)
 
 class User(AbstractBaseUser, PermissionsMixin):
     # Requeridos
     email = models.EmailField(blank=False, null=False, unique=True)
-    is_active = models.BooleanField(blank=False, null=False, default=True)
     is_superuser = models.BooleanField(blank=False, null=False, default=False)
     is_staff = models.BooleanField(blank=False, null=False, default=False)
+    is_active = models.BooleanField(blank=False, null=False, default=True)
     date_joined = models.DateTimeField(blank=False, null=False, default=timezone.now)
-    
+    # Foreign Keys (PK de tablas relacionadas)
+    worker_fk = models.ForeignKey(Worker, on_delete=models.CASCADE, blank=True, null=True)
+
     # Opcionales
     last_login = models.DateTimeField(blank=True, null=True)
+    configuration = models.CharField(blank=True, null=True, max_length=500)
 
     objects = CustomUserManager()
 
@@ -226,7 +231,7 @@ class User(AbstractBaseUser, PermissionsMixin):
         return self.email.split('@')[0]
 
 
-# TABLA DE PRESTAMO (26-10)
+# TABLA DE PRESTAMO (02-11)
 #  REQUERIDOS:
 #  - id*                    (generado automaticamente)
 #  - creacion_prestamo*     (loan_creation)
@@ -241,13 +246,13 @@ class Loan(models.Model):
     # Requeridos
     loan_creation = models.DateTimeField(blank=False, null=False, default=timezone.now)
     total_item_amount = models.PositiveSmallIntegerField(blank=False, null=False)
-    borrower = models.PositiveSmallIntegerField(blank=False, null=False)
 
     # Asocioacion de Muchos a Muchos
     loan_items = models.ManyToManyField(Item, through='LoanItems')
 
     # Foreign Key (ID de las tablas relacionadas)
-    id_user = models.ForeignKey(User, on_delete=models.CASCADE)
+    user_fk = models.ForeignKey(User, on_delete=models.CASCADE, related_name='user_fk')
+    borrower_fk = models.ForeignKey(User, on_delete=models.CASCADE, related_name='borrower_fk')
 
     # Opcionales
     loan_motive = models.CharField(blank=True, null=True, max_length=500)
@@ -269,8 +274,8 @@ class LoanItems(models.Model):
     item_amount = models.PositiveSmallIntegerField(blank=False, null=False)
 
     # Foreign Key (ID de las tablas relacionadas)
-    id_item = models.ForeignKey(Item, on_delete=models.CASCADE)
-    id_loan = models.ForeignKey(Loan, on_delete=models.CASCADE)
+    item_fk = models.ForeignKey(Item, on_delete=models.CASCADE)
+    loan_fk = models.ForeignKey(Loan, on_delete=models.CASCADE)
 
     # Opcionales
     message = models.CharField(blank=True, null=True, max_length=500)
@@ -280,17 +285,6 @@ class LoanItems(models.Model):
 
 """
 MODELOS DE LAS BASE DE DATOS
-# Create your models here.
-class Test(models.Model):
-    id = models.IntegerField(primary_key=True)
-    nombre = models.CharField(max_length=30)
-    creado = models.DateTimeField(auto_now_add=True)
-
-    def __str__(self):
-        return self.nombre
-
-
-
 # Tablas de TESTING
 class User(AbstractUser):
     pass

@@ -4,28 +4,37 @@ from rest_framework.routers import DefaultRouter
 
 urlpatterns = [
     # Endpoints de la tabla CUENTA
-    path('users/accounts/', views.UserListAPIView.as_view(), name='account-list'),
+    path('user/account/list/', views.UserListAPIView.as_view(), name='account-list'),
+    path('user/account/add/', views.UserCreateAPIView.as_view(), name='account-add'),
+    path('user/account/edit/<int:account>', views.UserEditAPIVIew.as_view(), name='account-edit'),
 
     # Endpoints de la tabla FUNCIONARIO
-    path('users/', views.WorkerListAPIView.as_view(), name='user-list'),
+    path('user/list/', views.WorkerListAPIView.as_view(), name='user-list'),
+    path('user/add/', views.WorkerCreateAPIView.as_view(), name='user-add'),
 
     # Endpoints de la tabla ITEM
-    path('items/', views.ItemListAPIView.as_view(), name='item-list'),
+    path('item/list/', views.ItemListAPIView.as_view(), name='item-list'),
+    path('item/add/', views.ItemCreateAPIView.as_view(), name='item-add'),
 
     # Endpoints de la tabla LOAN
-    path('items/loans/', views.LoanListAPIView.as_view(), name='loan-list'),
+    path('item/loan/list/', views.LoanListAPIView.as_view(), name='loan-list'),
+    path('item/loan/add/', views.LoanCreateAPIView.as_view(), name='loan-add'),
 
     # Endpoints de la tabla LOANITEMS
-    path('items/loans/details/', views.LoanItemsListAPIView.as_view(), name='loan-item-list'),
+    path('item/loan/detail/list/', views.LoanItemsListAPIView.as_view(), name='loan-item-list'),
+    path('item/loan/detail/add/', views.LoanItemsCreateAPIView.as_view(), name='loan-item-list'),
 
     # Endpoints de la tabla INVENTORY
-    path('vaults/inventorys/', views.InventoryListAPIView.as_view(), name='intentory-list'),
+    path('vault/inventory/list/', views.InventoryListAPIView.as_view(), name='intentory-list'),
+    path('vault/inventory/add/', views.InventoryCreateAPIView.as_view(), name='intentory-add'),
 
     # Endpoints de la tabla VAULT
-    path('vaults/', views.VaultListAPIView.as_view(), name='intentory-list'),
+    path('vault/list/', views.VaultListAPIView.as_view(), name='intentory-list'),
+    path('vault/add/', views.VaultCreateAPIView.as_view(), name='intentory-add'),
 
     # Endpoints de la tabla SCHEDULE
-    path('vaults/schedules/', views.ScheduleListAPIView.as_view(), name='intentory-list'),
+    path('vault/schedule/list/', views.ScheduleListAPIView.as_view(), name='intentory-list'),
+    path('vault/schedule/add/', views.ScheduleCreateAPIView.as_view(), name='intentory-add'),
 ]
 
 """
