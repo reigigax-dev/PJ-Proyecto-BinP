@@ -41,41 +41,79 @@ class WorkerSerializer(serializers.ModelSerializer):
 class ItemSerializer(serializers.ModelSerializer):
     class Meta:
         model = Item
-        fields = '__all__'
+        fields = (
+            'id',
+            'name',
+            'type',
+            'condition',
+            'status',
+            'amount',
+            'date_registered',
+            'description',
+        )
 
 
 class LoanSerializer(serializers.ModelSerializer):
-    item_name = serializers.CharField(source='item.name')
+    loan_items = ItemSerializer(many=True, read_only=True)
     class Meta:
         model = Loan
         fields = (
-            '__all__',
-            'item_name',
+            'id',
+            'loan_creation',
+            'total_item_amount',
+            'borrower',
+            'loan_motive',
+            'id_user',
+            'loan_items',
         )
 
 
 class LoanItemSerializer(serializers.ModelSerializer):
     class Meta:
         model = LoanItems
-        fields = '__all__'
+        fields = (
+            'id',
+            'loan_return',
+            'item_amount',
+            'message',
+            'id_item',
+            'id_loan',
+        )
 
 
 class InventorySerializer(serializers.ModelSerializer):
     class Meta:
         model = Inventory
-        fields = '__all__'
+        fields = (
+            'id',
+            'id_item',
+            'id_vault',
+        )
 
 
 class VaultSerializer(serializers.ModelSerializer):
     class Meta:
         model = Vault
-        fields = '__all__'
+        fields = (
+            'id',
+            'floor_number',
+            'assigned_area',
+            'physical_loaction',
+            'id_schedule',
+            'items',
+        )
 
 
 class ScheduleSerializer(serializers.ModelSerializer):
     class Meta:
         model = Schedule
-        fields = '__all__'
+        fields = (
+            'id',
+            'start_week_day',
+            'end_week_day',
+            'hour_open',
+            'hour_closed',
+        )
 
 
 

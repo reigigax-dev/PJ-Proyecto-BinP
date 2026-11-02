@@ -3,7 +3,6 @@ from django.utils import timezone
 from django.contrib.auth.models import UserManager, AbstractBaseUser, PermissionsMixin
 
 
-
 # Modificacion de la logica de creacion de USUARIOS y SUPERUSUARIOS:
 #       Esta personalizacion permite verificar que datos requiere un usuario
 #       o super usuario al ser creado  
