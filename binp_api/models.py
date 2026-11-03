@@ -208,7 +208,7 @@ class User(AbstractBaseUser, PermissionsMixin):
     is_active = models.BooleanField(blank=False, null=False, default=True)
     date_joined = models.DateTimeField(blank=False, null=False, default=timezone.now)
     # Foreign Keys (PK de tablas relacionadas)
-    worker_fk = models.ForeignKey(Worker, on_delete=models.CASCADE, blank=True, null=True)
+    worker_fk = models.ForeignKey(Worker, on_delete=models.CASCADE, blank=True, null=False)
 
     # Opcionales
     last_login = models.DateTimeField(blank=True, null=True)

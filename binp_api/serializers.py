@@ -1,4 +1,5 @@
 from django.db import transaction
+from django.contrib.auth.models import Group, Permission
 from rest_framework import serializers
 from .models import (
     User, Worker,
@@ -8,215 +9,155 @@ from .models import (
 )
 from datetime import datetime, timezone
 
-# GET SERIALAIZERS
-class UserGetSerializer(serializers.ModelSerializer):
+
+# USER SERIALIZER [LIST - CREATE]
+class UserListCreateSerializer(serializers.ModelSerializer):
+    user_permissions = serializers.PrimaryKeyRelatedField(
+        many=True, required=False,
+        read_only=True,
+        help_text='Permisos asignados que presentara la cuenta',
+    )
+    groups = serializers.PrimaryKeyRelatedField(
+        many=True, required=False,
+        read_only=True,
+        help_text='Grupos asociados a la cuenta',
+    )
     class Meta:
         model = User
         fields = (
             'id',
-            'password',
-            'email',
-            # 'is_superuser',
-            'is_staff',
-            'is_active',
-            'date_joined',
-            'last_login',
-            'configuration',
-            # 'worker_fk',
-            # 'groups',
-            # 'user_permissions',
-        )
-
-class WorkerGetSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Worker
-        fields = (
-            'id',
-            # 'rut',
-            'first_names',
-            'last_names',
-            'email',
-            'program',
-        )
-
-class ItemGetSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Item
-        fields = (
-            'id',
-            'name',
-            'type',
-            'condition',
-            'status',
-            'amount',
-            'date_registered',
-            'description',
-        )
-
-class CutomItemGetSerializerForLoan(serializers.ModelSerializer):
-    class Meta:
-        model = Item
-        fields = (
-            'id',
-            'name',
-            'amount',
-        )
-
-class LoanGetSerializer(serializers.ModelSerializer):
-    loan_items = CutomItemGetSerializerForLoan(many=True, read_only=True)
-    class Meta:
-        model = Loan
-        fields = (
-            'id',
-            'loan_items',
-            'loan_creation',
-            'total_item_amount',
-            'borrower_fk',
-            'loan_motive',
-            'user_fk',
-        )
-
-class LoanItemGetSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = LoanItems
-        fields = (
-            'id',
-            'loan_return',
-            'item_amount',
-            'message',
-            'item_fk',
-            'loan_fk',
-        )
-
-class InventoryGetSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Inventory
-        fields = (
-            'id',
-            'item_fk',
-            'vault_fk',
-        )
-
-class VaultGetSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Vault
-        fields = (
-            'id',
-            'floor_number',
-            'assigned_area',
-            'physical_loaction',
-            'schedule_fk',
-            'items',
-        )
-
-class ScheduleGetSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Schedule
-        fields = (
-            'id',
-            'start_week_day',
-            'end_week_day',
-            'hour_open',
-            'hour_closed',
-        )
-
-
-
-# POST SERIALIZERS
-class UserPostSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = User
-        fields = (
             'worker_fk',
             'email',
             'password',
-            'configuration',
             # 'is_superuser',
-            # 'is_staff',
-            # 'is_active',
-            # 'date_joined',
-            # 'last_login',
-            # 'groups',
-            # 'user_permissions',
+            'groups',
+            'user_permissions',
+            'is_staff',
+            'is_active',
+            'configuration',
+            'last_login',
+            'date_joined',
         )
-    
+        extra_kwargs = {
+            'id': {'read_only': True},
+            'last_login': {'read_only': True},
+            'date_joined': {'read_only': True},
+            'is_staff': {'read_only': True},
+            'is_active': {'read_only': True},
+
+            'worker_fk': {'help_text': 'Asociar Funcionario a la cuenta'},
+            'email': {'help_text': 'Email debe ser correspondiente del funcionario asociado, los dominios permitidos son [`Sin definir`]'},
+            'password': {
+                'write_only': True,
+                'style': {'input_type': 'password'},
+                'help_text': 'Contraseña de acceso a la cuenta, necesita de ser una contraseña de al menos 8 a 12 caracteres de largo...',
+            },
+        }
+
     def create(self, validated_data):
         return User.objects.create_user(**validated_data)
 
-class WorkerPostSerializer(serializers.ModelSerializer):
+# USER SERIALIZER [EDIT - DESTROY]
+class UserUpdateDestroySerializer(serializers.ModelSerializer):
+    user_permissions = serializers.PrimaryKeyRelatedField(
+        many=True, required=False,
+        queryset=Permission.objects.select_related('content_type'),
+        help_text='Permisos asignados que presentara la cuenta'
+    )
+    groups = serializers.PrimaryKeyRelatedField(
+        many=True, required=False,
+        queryset=Group.objects.all(),
+        help_text='Grupos asociados a la cuenta'
+    )
+    class Meta:
+        model = User
+        fields = (
+            'id',
+            'worker_fk',
+            'email',
+            'password',
+            # 'is_superuser',
+            'groups',
+            'user_permissions',
+            'is_staff',
+            'is_active',
+            'configuration',
+            'last_login',
+            'date_joined',
+        )
+        extra_kwargs = {
+            'id': {'read_only': True},
+            'last_login': {'read_only': True},
+            'date_joined': {'read_only': True},
+
+            'worker_fk': {'help_text': 'Funcionario asociado a la cuenta'},
+            'email': {'help_text': 'Email debe ser correspondiente del funcionario asociado, los dominios permitidos son [`Sin definir`]'},
+            'password': {
+                'style': {'input_type': 'password'},
+                'help_text': 'Contraseña de acceso a la cuenta, necesita de ser una contraseña de al menos 8 a 12 caracteres de largo...',
+            },
+            'is_staff': {'help_text': 'Indica si el usuario es Administrador'},
+            'is_active': {'help_text': 'Indica el estado de la cuenta Habilitado/Deshabilitado'},
+        }
+
+    def update(self, instance, validated_data):
+        instance.set_password(validated_data['password'])
+        instance.save()
+        return instance
+
+
+
+# WORKER SERIALIZER [LIST - CREATE - EDIT - DESTROY]
+class WorkerSerializer(serializers.ModelSerializer):
     class Meta:
         model = Worker
         fields = (
+            'id',
             'rut',
             'first_names',
             'last_names',
             'email',
             'program',
         )
+        extra_kwargs = {
+            'id': {'read_only': True},
+            'rut': {'help_text': 'Ingresar solo los digitos del rut, y (K segun corresponda), sin puntos ni guion'},
+            'first_names': {'help_text': 'Ingresar los nombres del Funcionario [Limite de 250 caracteres]'},
+            'last_names': {'help_text': 'Ingresar los apellidos del Funcionario [Limite de 250 caracteres]'},
+            'email': {'help_text': 'Correo correspondiente del Funcionario, los dominios permitidos son [`Por definir`]'},
+            'program': {'help_text': 'Programa/s asignado/s al Funcionario'},
+        }
 
-class ItemPostSerializer(serializers.ModelSerializer):
+
+
+# ITEM SERIALIZER [LIST - CREATE]
+class ItemSerializer(serializers.ModelSerializer):
     class Meta:
         model = Item
-        fields = (
-            'name',
-            'type',
-            'condition',
-            'status',
-            'amount',
-            'description',
-        )
+        fields = '__all__'
 
-class LoanPostSerializer(serializers.ModelSerializer):
+# USER SERIALIZER [EDIT - DESTROY]
+class UDItemSerializer(serializers.ModelSerializer):
     class Meta:
-        model = Loan
-        fields = (
-            'loan_items',
-            # 'loan_creation',
-            'total_item_amount',
-            'borrower_fk',
-            'loan_motive',
-            'user_fk',
-        )
+        model = Item
+        fields = '__all__'
 
-class LoanItemsPostSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = LoanItems
-        fields = (
-            'item_fk',
-            'item_amount',
-            'message',
-            # 'loan_fk',
-            'loan_return',
-        )
+# USER SERIALIZER [LIST - CREATE]
+# USER SERIALIZER [EDIT - DESTROY]
 
-class InventoryPostSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Inventory
-        fields = (
-            'item_fk',
-            'vault_fk',
-        )
+# USER SERIALIZER [LIST - CREATE]
+# USER SERIALIZER [EDIT - DESTROY]
 
-class VaultPostSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Vault
-        fields = (
-            'floor_number',
-            'assigned_area',
-            'physical_loaction',
-            'schedule_fk',
-            'items',
-        )
+# USER SERIALIZER [LIST - CREATE]
+# USER SERIALIZER [EDIT - DESTROY]
 
-class SchedulePostSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Schedule
-        fields = (
-            'start_week_day',
-            'end_week_day',
-            'hour_open',
-            'hour_closed',
-        )
+# USER SERIALIZER [LIST - CREATE]
+# USER SERIALIZER [EDIT - DESTROY]
+
+# USER SERIALIZER [LIST - CREATE]
+# USER SERIALIZER [EDIT - DESTROY]
+
+
 
 
 
