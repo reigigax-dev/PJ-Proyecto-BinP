@@ -1,13 +1,13 @@
+from datetime import datetime, timezone
 from django.db import transaction
-from django.contrib.auth.models import Group, Permission
 from rest_framework import serializers
+from django.contrib.auth.models import Group, Permission
 from .models import (
     User, Worker,
     Item, Loan, LoanItems,
     Vault, Inventory,
     Schedule,
 )
-from datetime import datetime, timezone
 
 
 
@@ -115,18 +115,27 @@ class UserUpdateDestroySerializer(serializers.ModelSerializer):
             'date_joined': {'read_only': True},
 
             'worker_fk': {'help_text': 'Funcionario asociado a la cuenta'},
-            'email': {'help_text': 'Email debe ser correspondiente del funcionario asociado, los dominios permitidos son [`Sin definir`]'},
+            'email': {
+                'required': False,
+                'help_text': 'Email debe ser correspondiente del funcionario asociado, los dominios permitidos son [`Sin definir`]'
+            },
             'password': {
                 'style': {'input_type': 'password'},
+                'write_only': True,
+                'required': False,
                 'help_text': 'Contraseña de acceso a la cuenta, necesita de ser una contraseña de al menos 8 a 12 caracteres de largo...',
             },
             'is_staff': {'help_text': 'Indica si el usuario es Administrador'},
             'is_active': {'help_text': 'Indica el estado de la cuenta Habilitado/Deshabilitado'},
         }
 
+    @transaction.atomic
     def update(self, instance, validated_data):
-        instance.set_password(validated_data['password'])
-        instance.save()
+        password = validated_data.pop('password', None)
+        instance = super().update(instance, validated_data)
+        if password:
+            instance.set_password(password)
+            instance.save(update_fields=['password'])
         return instance
 
 
@@ -159,7 +168,7 @@ class ItemSerializer(serializers.ModelSerializer):
 
 
 
-# LOANITEMS SERIALIZER [LIST - CREATE]
+# LOANITEMS SERIALIZER [LIST - CREATE - EDIT - DESTROY]
 class LoanItemsSerializer(serializers.ModelSerializer):
     class Meta:
         model = LoanItems
@@ -180,17 +189,35 @@ class LoanItemsSerializer(serializers.ModelSerializer):
             'loan_fk': {'help_text': 'Prestamo asociado'},
         }
 
-# LOANITEMS SERIALIZER [EDIT - DESTROY]
-# dasdsd
+
+
+# CUSTOM SERIALIZERS [LOAN]
+#   Informacion que se mostrara en el listado de LOAN
+class CustomLoanItemsSerializerLoan(serializers.ModelSerializer):
+    item_name = serializers.CharField(source='item_fk.name', read_only=True)
+    class Meta:
+        model = LoanItems
+        fields = (
+            'item_fk',
+            'item_name',
+            'item_amount',
+            'message',
+            'loan_return',
+        )
+        extra_kwargs = {
+            'item_fk': {'help_text': 'Item a solicitar'},
+            'item_amount': {'min_value': 1, 'help_text': 'Cantidad a solicitar'},
+            'loan_return': {'help_text': 'Fecha y hora en la cual se devolvera el Item'},
+            'message': {'required': False, 'help_text': 'Informacion acerca del motivo para solicitar este Item'},
+        }
 
 
 
-# TODO
-# LOAN SERIALIZER [LIST - CREATE]
-class LoanSerializer(serializers.ModelSerializer):
-    loan_items = serializers.PrimaryKeyRelatedField(
-        many=True, required=True,
-        queryset=Item.objects.all(),
+# LOAN SERIALIZER [LIST]
+class LoanListSerializer(serializers.ModelSerializer):
+    loan_items = CustomLoanItemsSerializerLoan(
+        many=True, read_only=True,
+        source='loanitems_set'
     )
     class Meta:
         model = Loan
@@ -206,23 +233,126 @@ class LoanSerializer(serializers.ModelSerializer):
         extra_kwargs = {
             'id': {'read_only': True},
             'loan_creation': {'read_only': True},
-
-            'total_item_amount': {},
-            'loan_motive': {},
-            'user_fk': {},
-            'borrower_fk': {},
+            'total_item_amount': {'read_only': True},
+            'loan_motive': {'read_only': True},
+            'user_fk': {'read_only': True},
+            'borrower_fk': {'read_only': True},
         }
 
-# LOAN SERIALIZER [EDIT - DESTROY]
+# LOAN SERIALIZER [CREATE - UPDATE - DESTROY]
+class LoanCreateUpdateDestroySerializer(serializers.ModelSerializer):
+    loan_items = CustomLoanItemsSerializerLoan(
+        many=True,
+        source='loanitems_set'
+    )
+    class Meta:
+        model = Loan
+        fields = (
+            'id',
+            'user_fk',
+            'loan_motive',
+            'borrower_fk',
+            'total_item_amount',
+            'loan_items',
+            'loan_creation',
+        )
+        extra_kwargs = {
+            'id': {'read_only': True},
+            'loan_creation': {'read_only': True},
+            'total_item_amount': {'read_only': True},
+        }
 
-# USER SERIALIZER [LIST - CREATE]
-# USER SERIALIZER [EDIT - DESTROY]
+    def validate_loan_items(self, value):
+        if not value:
+            raise serializers.ValidationError('El préstamo debe tener al menos un item.')
+        item_ids = [row['item_fk'].pk for row in value]
+        if len(item_ids) != len(set(item_ids)):
+            raise serializers.ValidationError('Hay items repetidos en el préstamo.')
+        return value
 
-# USER SERIALIZER [LIST - CREATE]
-# USER SERIALIZER [EDIT - DESTROY]
+    def _save_items(self, loan, items_data):
+        LoanItems.objects.bulk_create([
+            LoanItems(loan_fk=loan, **row) for row in items_data
+        ])
+        loan.total_item_amount = sum(row['item_amount'] for row in items_data)
+        loan.save(update_fields=['total_item_amount'])
 
-# USER SERIALIZER [LIST - CREATE]
-# USER SERIALIZER [EDIT - DESTROY]
+    @transaction.atomic
+    def create(self, validated_data):
+        items_data = validated_data.pop('loanitems_set')
+        loan = Loan.objects.create(total_item_amount=0, **validated_data)
+        self._save_items(loan, items_data)
+        return loan
+
+    @transaction.atomic
+    def update(self, instance, validated_data):
+        items_data = validated_data.pop('loanitems_set', None)
+        instance = super().update(instance, validated_data)
+        if items_data is not None:
+            instance.loanitems_set.all().delete()
+            self._save_items(instance, items_data)
+        return instance
+
+
+
+# SCHEDULE SERIALIZER [LIST - CREATE]
+class ScheduleSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Schedule
+        fields = (
+            'id',
+            'start_week_day',
+            'end_week_day',
+            'hour_open',
+            'hour_closed',
+        )
+        extra_kwargs = {
+            'id': {'read_only': True},
+            'start_week_day': {},
+            'end_week_day': {},
+            'hour_open': {},
+            'hour_closed': {},
+        }
+
+# SCHEDULE SERIALIZER [EDIT - DESTROY]
+
+
+
+# CUSTOM SERIALIZER [VAULT]
+class CustomScheduleSerializerVault(serializers.ModelSerializer):
+    class Meta:
+        model = Schedule
+        fields = '__all__'
+
+
+
+# VAULT SERIALIZER [LIST - CREATE]
+class VaultSerializer(serializers.ModelSerializer):
+    closed_hour = serializers.DateField(source='item_fk.hour_open', read_only=True)
+    open_hour = serializers.DateField(source='item_fk.hour_closed', read_only=True)
+    class Meta:
+        model = Vault
+        fields = (
+            'id',
+            'floor_number',
+            'assigned_area',
+            'physical_loaction',
+            'schedule_fk',
+            'items',
+        )
+        extra_kwargs = {
+            'id': {'read_only': True},
+            'floor_number': {},
+            'assigned_area': {},
+            'physical_loaction': {},
+            'schedule_fk': {},
+        }
+
+# VAULT SERIALIZER [EDIT - DESTROY]
+
+# INVENTORY SERIALIZER [LIST - CREATE]
+# INVENTORY SERIALIZER [EDIT - DESTROY]
+
 
 
 

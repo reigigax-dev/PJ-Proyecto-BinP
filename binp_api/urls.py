@@ -36,14 +36,20 @@ urlpatterns = [
     # Endpoints de la tabla INVENTORY
     #path('vault/inventory/list/', views.InventoryListAPIView.as_view(), name='intentory-list'),
     #path('vault/inventory/add/', views.InventoryCreateAPIView.as_view(), name='intentory-add'),
+    #path('vault/inventory/edit/<int:vault_id>/', views.InventoryCreateAPIView.as_view(), name='intentory-edit'),
+    #path('vault/inventory/delete/<int:vault_id>/', views.InventoryCreateAPIView.as_view(), name='intentory-delete'),
 
     # Endpoints de la tabla VAULT
-    #path('vault/list/', views.VaultListAPIView.as_view(), name='intentory-list'),
-    #path('vault/add/', views.VaultCreateAPIView.as_view(), name='intentory-add'),
+    path('vault/list/', views.VaultListAPIView.as_view(), name='vault-list'),
+    path('vault/add/', views.VaultCreateAPIView.as_view(), name='vault-add'),
+    path('vault/edit/<int:vault_id>/', views.VaultUpdateAPIView.as_view(), name='vault-edit'),
+    path('vault/delete/<int:vault_id>/', views.VaultDestroyAPIView.as_view(), name='vault-delete'),
 
     # Endpoints de la tabla SCHEDULE
-    #path('vault/schedule/list/', views.ScheduleListAPIView.as_view(), name='intentory-list'),
-    #path('vault/schedule/add/', views.ScheduleCreateAPIView.as_view(), name='intentory-add'),
+    path('vault/schedule/list/', views.ScheduleListAPIView.as_view(), name='intentory-list'),
+    path('vault/schedule/add/', views.ScheduleCreateAPIView.as_view(), name='intentory-add'),
+    path('vault/schedule/edit/<int:schedule_id>/', views.ScheduleUpdateAPIView.as_view(), name='intentory-add'),
+    path('vault/schedule/delete/<int:schedule_id>/', views.ScheduleDestroyAPIView.as_view(), name='intentory-add'),
 ]
 
 """

@@ -1,4 +1,4 @@
-from django.db.models import Max
+from django.db.models import Max, Prefetch
 from django.utils.decorators import method_decorator
 from django.views.decorators.vary import vary_on_headers
 from django.views.decorators.cache import cache_page
@@ -16,14 +16,22 @@ from .models import (
     Schedule,
 )
 from .serializers import (
+    # [LIST]
+        LoanListSerializer,
+
     # [LIST - CREATE]
-    UserListCreateSerializer,
-    
+        UserListCreateSerializer,
+
     # [UPDATE - DESTROY]
-    UserUpdateDestroySerializer, 
+        UserUpdateDestroySerializer, 
+
+    # [CREATE - UPDATE - DESTROY]
+        LoanCreateUpdateDestroySerializer,
 
     # [LIST - CREATE - UPDATE - DESTROY]
-    WorkerSerializer, ItemSerializer, LoanSerializer, LoanItemsSerializer,
+        WorkerSerializer,
+        ItemSerializer, LoanItemsSerializer,
+        VaultSerializer, ScheduleSerializer,
 )
 #from .filters import ProductFilter, InStockFilterBackend, OrderFilter
 
@@ -38,7 +46,7 @@ class UserCreateAPIView(generics.CreateAPIView):
     serializer_class = UserListCreateSerializer
 
 class UserUpdateAPIView(generics.UpdateAPIView):
-    queryset = User.objects.all()
+    queryset = User.objects.prefetch_related('groups', 'user_permissions')
     serializer_class = UserUpdateDestroySerializer
     lookup_url_kwarg = 'account'
 
@@ -111,24 +119,72 @@ class LoanItemsDestroyAPIView(generics.DestroyAPIView):
 
 # LOAN Endpoints
 class LoanListAPIView(generics.ListAPIView):
-    queryset = Loan.objects.all()
-    serializer_class = LoanSerializer
+    serializer_class = LoanListSerializer
+
+    def get_queryset(self):
+        return (Loan.objects.prefetch_related(
+            Prefetch('loanitems_set', queryset=LoanItems.objects.select_related('item_fk'),)
+        ))
 
 class LoanCreateAPIView(generics.CreateAPIView):
-    serializer_class = LoanSerializer
+    serializer_class = LoanCreateUpdateDestroySerializer
 
 class LoanUpdateAPIView(generics.UpdateAPIView):
-    queryset = Loan.objects.all()
-    serializer_class = LoanSerializer
+    queryset = Loan.objects.prefetch_related(
+        Prefetch('loanitems_set', queryset=LoanItems.objects.select_related('item_fk'))
+    )
+    serializer_class = LoanCreateUpdateDestroySerializer
     lookup_url_kwarg = 'loan_id'
 
 class LoanDestroyAPIView(generics.DestroyAPIView):
     queryset = Loan.objects.all()
-    serializer_class = LoanSerializer
+    serializer_class = LoanCreateUpdateDestroySerializer
     lookup_url_kwarg = 'loan_id'
 
 
 
+# VAULT Endpoints
+class VaultListAPIView(generics.ListAPIView):
+    queryset = Vault.objects.all()
+    serializer_class = VaultSerializer
+
+class VaultCreateAPIView(generics.CreateAPIView):
+    serializer_class = VaultSerializer
+
+class VaultUpdateAPIView(generics.UpdateAPIView):
+    queryset = Vault.objects.all()
+    serializer_class = VaultSerializer
+    lookup_url_kwarg = 'vault_id'
+
+class VaultDestroyAPIView(generics.DestroyAPIView):
+    queryset = Vault.objects.all()
+    serializer_class = VaultSerializer
+    lookup_url_kwarg = 'vault_id'
+
+
+
+# INVENTORY Endpoints
+
+
+
+
+# SCHEDULE Endpoints
+class ScheduleListAPIView(generics.ListAPIView):
+    queryset = Schedule.objects.all()
+    serializer_class = ScheduleSerializer
+
+class ScheduleCreateAPIView(generics.CreateAPIView):
+    serializer_class = ScheduleSerializer
+
+class ScheduleUpdateAPIView(generics.UpdateAPIView):
+    queryset = Schedule.objects.all()
+    serializer_class = ScheduleSerializer
+    lookup_url_kwarg = 'schedule_id'
+
+class ScheduleDestroyAPIView(generics.DestroyAPIView):
+    queryset = Schedule.objects.all()
+    serializer_class = ScheduleSerializer
+    lookup_url_kwarg = 'schedule_id'
 
 
 
