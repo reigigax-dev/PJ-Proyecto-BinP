@@ -10,6 +10,30 @@ from .models import (
 from datetime import datetime, timezone
 
 
+
+# WORKER SERIALIZER [LIST - CREATE - EDIT - DESTROY]
+class WorkerSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Worker
+        fields = (
+            'id',
+            'rut',
+            'first_names',
+            'last_names',
+            'email',
+            'program',
+        )
+        extra_kwargs = {
+            'id': {'read_only': True},
+            'rut': {'help_text': 'Ingresar solo los digitos del rut, y (K segun corresponda), sin puntos ni guion'},
+            'first_names': {'help_text': 'Ingresar los nombres del Funcionario [Limite de 250 caracteres]'},
+            'last_names': {'help_text': 'Ingresar los apellidos del Funcionario [Limite de 250 caracteres]'},
+            'email': {'help_text': 'Correo correspondiente del Funcionario, los dominios permitidos son [`Por definir`]'},
+            'program': {'help_text': 'Programa/s asignado/s al Funcionario'},
+        }
+
+
+
 # USER SERIALIZER [LIST - CREATE]
 class UserListCreateSerializer(serializers.ModelSerializer):
     user_permissions = serializers.PrimaryKeyRelatedField(
@@ -107,46 +131,89 @@ class UserUpdateDestroySerializer(serializers.ModelSerializer):
 
 
 
-# WORKER SERIALIZER [LIST - CREATE - EDIT - DESTROY]
-class WorkerSerializer(serializers.ModelSerializer):
+# ITEM SERIALIZER [LIST - CREATE - EDIT - DESTROY]
+class ItemSerializer(serializers.ModelSerializer):
     class Meta:
-        model = Worker
+        model = Item
         fields = (
             'id',
-            'rut',
-            'first_names',
-            'last_names',
-            'email',
-            'program',
+            'name',
+            'type',
+            'condition',
+            'status',
+            'amount',
+            'date_registered',
+            'description',
         )
         extra_kwargs = {
             'id': {'read_only': True},
-            'rut': {'help_text': 'Ingresar solo los digitos del rut, y (K segun corresponda), sin puntos ni guion'},
-            'first_names': {'help_text': 'Ingresar los nombres del Funcionario [Limite de 250 caracteres]'},
-            'last_names': {'help_text': 'Ingresar los apellidos del Funcionario [Limite de 250 caracteres]'},
-            'email': {'help_text': 'Correo correspondiente del Funcionario, los dominios permitidos son [`Por definir`]'},
-            'program': {'help_text': 'Programa/s asignado/s al Funcionario'},
+            'date_registered': {'read_only': True},
+
+            'name': {'help_text': 'Nombre del Item'},
+            'type': {'help_text': 'Categoria de clasificacion del Item'},
+            'condition': {'help_text': 'Condicion en el que se encuentra el Item'},
+            'status': {'help_text': 'Estado en el que esta el Item'},
+            'amount': {'help_text': 'Cantidad de items'},
+            'description': {'help_text': 'Descripcion de las utilidades, fallas, uso y datos del Item en cuestion'},
         }
 
 
 
-# ITEM SERIALIZER [LIST - CREATE]
-class ItemSerializer(serializers.ModelSerializer):
+# LOANITEMS SERIALIZER [LIST - CREATE]
+class LoanItemsSerializer(serializers.ModelSerializer):
     class Meta:
-        model = Item
-        fields = '__all__'
+        model = LoanItems
+        fields = (
+            'id',
+            'loan_fk',
+            'item_fk',
+            'item_amount',
+            'message',
+            'loan_return',
+        )
+        extra_kwargs = {
+            'id': {'read_only': True},
+            'loan_return': {'help_text': 'Fecha y hora en la cual se devolvera el Item'},
+            'item_amount': {'help_text': 'Cantidad a solicitar'},
+            'message': {'help_text': 'Informacion acerca del motivo para solicitar este Item'},
+            'item_fk': {'help_text': 'Item a solicitar'},
+            'loan_fk': {'help_text': 'Prestamo asociado'},
+        }
 
-# USER SERIALIZER [EDIT - DESTROY]
-class UDItemSerializer(serializers.ModelSerializer):
+# LOANITEMS SERIALIZER [EDIT - DESTROY]
+
+
+
+
+# TODO
+# LOAN SERIALIZER [LIST - CREATE]
+class LoanSerializer(serializers.ModelSerializer):
+    loan_items = serializers.PrimaryKeyRelatedField(
+        many=True, required=True,
+        queryset=Item.objects.all(),
+    )
     class Meta:
-        model = Item
-        fields = '__all__'
+        model = Loan
+        fields = (
+            'id',
+            'user_fk',
+            'loan_motive',
+            'borrower_fk',
+            'total_item_amount',
+            'loan_items',
+            'loan_creation',
+        )
+        extra_kwargs = {
+            'id': {'read_only': True},
+            'loan_creation': {'read_only': True},
 
-# USER SERIALIZER [LIST - CREATE]
-# USER SERIALIZER [EDIT - DESTROY]
+            'total_item_amount': {},
+            'loan_motive': {},
+            'user_fk': {},
+            'borrower_fk': {},
+        }
 
-# USER SERIALIZER [LIST - CREATE]
-# USER SERIALIZER [EDIT - DESTROY]
+# LOAN SERIALIZER [EDIT - DESTROY]
 
 # USER SERIALIZER [LIST - CREATE]
 # USER SERIALIZER [EDIT - DESTROY]

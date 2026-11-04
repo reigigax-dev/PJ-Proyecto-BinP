@@ -7,25 +7,31 @@ urlpatterns = [
     path('user/account/list/', views.UserListAPIView.as_view(), name='account-list'),
     path('user/account/add/', views.UserCreateAPIView.as_view(), name='account-add'),
     path('user/account/edit/<int:account>/', views.UserUpdateAPIView.as_view(), name='account-edit'),
-    path('user/account/delete/<int:account>/', views.UserUpdateAPIView.as_view(), name='account-delete'),
+    path('user/account/delete/<int:account>/', views.UserDestroyAPIView.as_view(), name='account-delete'),
 
     # Endpoints de la tabla FUNCIONARIO
     path('user/list/', views.WorkerListAPIView.as_view(), name='user-list'),
     path('user/add/', views.WorkerCreateAPIView.as_view(), name='user-add'),
     path('user/edit/<int:user>/', views.WorkerUpdateAPIView.as_view(), name='user-edit'),
-    path('user/delete/<int:user>/', views.WorkerDestoyAPIView.as_view(), name='user-delete'),
+    path('user/delete/<int:user>/', views.WorkerDestroyAPIView.as_view(), name='user-delete'),
 
     # Endpoints de la tabla ITEM
-    #path('item/list/', views.ItemListAPIView.as_view(), name='item-list'),
-    #path('item/add/', views.ItemCreateAPIView.as_view(), name='item-add'),
+    path('item/list/', views.ItemListAPIView.as_view(), name='item-list'),
+    path('item/add/', views.ItemCreateAPIView.as_view(), name='item-add'),
+    path('item/edit/<int:item_id>/', views.ItemUpdateAPIView.as_view(), name='item-edit'),
+    path('item/delete/<int:item_id>/', views.ItemDestroyAPIView.as_view(), name='item-delete'),
 
     # Endpoints de la tabla LOAN
-    #path('item/loan/list/', views.LoanListAPIView.as_view(), name='loan-list'),
-    #path('item/loan/add/', views.LoanCreateAPIView.as_view(), name='loan-add'),
+    path('item/loan/list/', views.LoanListAPIView.as_view(), name='loan-list'),
+    path('item/loan/add/', views.LoanCreateAPIView.as_view(), name='loan-add'),
+    path('item/loan/edit/<int:loan_id>/', views.LoanUpdateAPIView.as_view(), name='loan-edit'),
+    path('item/loan/delete/<int:loan_id>/', views.LoanDestroyAPIView.as_view(), name='loan-delete'),
 
     # Endpoints de la tabla LOANITEMS
-    #path('item/loan/detail/list/', views.LoanItemsListAPIView.as_view(), name='loan-item-list'),
-    #path('item/loan/detail/add/', views.LoanItemsCreateAPIView.as_view(), name='loan-item-list'),
+    path('item/loan/detail/list/', views.LoanItemsListAPIView.as_view(), name='loan-item-list'),
+    path('item/loan/detail/add/', views.LoanItemsCreateAPIView.as_view(), name='loan-item-add'),
+    path('item/loan/detail/edit/<int:loan_items_id>/', views.LoanItemsUpdateAPIView.as_view(), name='loan-item-edit'),
+    path('item/loan/detail/delete/<int:loan_items_id>/', views.LoanItemsDestroyAPIView.as_view(), name='loan-item-delete'),
 
     # Endpoints de la tabla INVENTORY
     #path('vault/inventory/list/', views.InventoryListAPIView.as_view(), name='intentory-list'),

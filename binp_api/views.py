@@ -23,9 +23,11 @@ from .serializers import (
     UserUpdateDestroySerializer, 
 
     # [LIST - CREATE - UPDATE - DESTROY]
-    WorkerSerializer,
+    WorkerSerializer, ItemSerializer, LoanSerializer, LoanItemsSerializer,
 )
 #from .filters import ProductFilter, InStockFilterBackend, OrderFilter
+
+
 
 # USER Endpoints
 class UserListAPIView(generics.ListAPIView):
@@ -53,7 +55,6 @@ class WorkerListAPIView(generics.ListAPIView):
     serializer_class = WorkerSerializer
 
 class WorkerCreateAPIView(generics.CreateAPIView):
-    queryset = Worker.objects.all()
     serializer_class = WorkerSerializer
 
 class WorkerUpdateAPIView(generics.UpdateAPIView):
@@ -61,75 +62,75 @@ class WorkerUpdateAPIView(generics.UpdateAPIView):
     serializer_class = WorkerSerializer
     lookup_url_kwarg = 'user'
 
-class WorkerDestoyAPIView(generics.DestroyAPIView):
+class WorkerDestroyAPIView(generics.DestroyAPIView):
     queryset = Worker.objects.all()
     serializer_class = WorkerSerializer
     lookup_url_kwarg = 'user'
 
+
+
 # ITEM Endpoints
-
-
-#class WorkerListAPIView(generics.ListAPIView):
-#    queryset = Worker.objects.all()
-#    serializer_class = WorkerListSerializer
-'''
 class ItemListAPIView(generics.ListAPIView):
     queryset = Item.objects.all()
-    serializer_class = ItemListSerializer
-
-class LoanListAPIView(generics.ListAPIView):
-    queryset = Loan.objects.all()
-    serializer_class = LoanListSerializer
-
-class LoanItemsListAPIView(generics.ListAPIView):
-    queryset = LoanItems.objects.all()
-    serializer_class = LoanItemListSerializer
-
-class InventoryListAPIView(generics.ListAPIView):
-    queryset = Inventory.objects.all()
-    serializer_class = InventoryListSerializer
-
-class VaultListAPIView(generics.ListAPIView):
-    queryset = Vault.objects.all()
-    serializer_class = VaultListSerializer
-
-class ScheduleListAPIView(generics.ListAPIView):
-    queryset = Schedule.objects.all()
-    serializer_class = ScheduleListSerializer
-
-
-# POST Endpoints
-#   [CREATE]
-class UserCreateAPIView(generics.CreateAPIView):
-    serializer_class = UserCreateSerializer
-
-class WorkerCreateAPIView(generics.CreateAPIView):
-    serializer_class = WorkerCreateSerializer
+    serializer_class = ItemSerializer
 
 class ItemCreateAPIView(generics.CreateAPIView):
-    serializer_class = ItemCreateSerializer
+    serializer_class = ItemSerializer
 
-class LoanCreateAPIView(generics.CreateAPIView):
-    serializer_class = LoanCreateSerializer
+class ItemUpdateAPIView(generics.UpdateAPIView):
+    queryset = Item.objects.all()
+    serializer_class = ItemSerializer
+    lookup_url_kwarg = 'item_id'
+
+class ItemDestroyAPIView(generics.DestroyAPIView):
+    queryset = Item.objects.all()
+    serializer_class = ItemSerializer
+    lookup_url_kwarg = 'item_id'
+
+
+
+# LOANITEMS Endpoints
+class LoanItemsListAPIView(generics.ListAPIView):
+    queryset = LoanItems.objects.all()
+    serializer_class = LoanItemsSerializer
 
 class LoanItemsCreateAPIView(generics.CreateAPIView):
-    serializer_class = LoanItemsCreateSerializer
+    serializer_class = LoanItemsSerializer
 
-class InventoryCreateAPIView(generics.CreateAPIView):
-    serializer_class = InventoryCreateSerializer
+class LoanItemsUpdateAPIView(generics.UpdateAPIView):
+    queryset = LoanItems.objects.all()
+    serializer_class = LoanItemsSerializer
+    lookup_url_kwarg = 'loan_id'
 
-class VaultCreateAPIView(generics.CreateAPIView):
-    serializer_class = VaultCreateSerializer
+class LoanItemsDestroyAPIView(generics.DestroyAPIView):
+    queryset = LoanItems.objects.all()
+    serializer_class = LoanItemsSerializer
+    lookup_url_kwarg = 'loan_id'
 
-class ScheduleCreateAPIView(generics.CreateAPIView):
-    serializer_class = ScheduleCreateSerializer
 
-#   [EDIT - UPDATE]
-class UserEditAPIVIew(generics.RetrieveUpdateAPIView):
-    queryset = User.objects.all()
-    serializer_class = UserEditSerializer
-    lookup_url_kwarg = 'account'
-'''
+
+# LOAN Endpoints
+class LoanListAPIView(generics.ListAPIView):
+    queryset = Loan.objects.all()
+    serializer_class = LoanSerializer
+
+class LoanCreateAPIView(generics.CreateAPIView):
+    serializer_class = LoanSerializer
+
+class LoanUpdateAPIView(generics.UpdateAPIView):
+    queryset = Loan.objects.all()
+    serializer_class = LoanSerializer
+    lookup_url_kwarg = 'loan_id'
+
+class LoanDestroyAPIView(generics.DestroyAPIView):
+    queryset = Loan.objects.all()
+    serializer_class = LoanSerializer
+    lookup_url_kwarg = 'loan_id'
+
+
+
+
+
 
 """
 EJEMPLOS DE VISTAS DE LOS ENDPOINTS DE LAS API'S
