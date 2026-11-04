@@ -181,7 +181,7 @@ class LoanItemsSerializer(serializers.ModelSerializer):
         }
 
 # LOANITEMS SERIALIZER [EDIT - DESTROY]
-
+# dasdsd
 
 
 
