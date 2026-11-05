@@ -1,5 +1,5 @@
 from datetime import datetime, timezone
-from django.db import transaction
+from django.db import transaction, IntegrityError
 from rest_framework import serializers
 from django.contrib.auth.models import Group, Permission
 from .models import (
@@ -295,7 +295,7 @@ class LoanCreateUpdateDestroySerializer(serializers.ModelSerializer):
 
 
 
-# SCHEDULE SERIALIZER [LIST - CREATE]
+# SCHEDULE SERIALIZER [LIST - CREATE - EDIT - DESTROY]
 class ScheduleSerializer(serializers.ModelSerializer):
     class Meta:
         model = Schedule
@@ -308,28 +308,19 @@ class ScheduleSerializer(serializers.ModelSerializer):
         )
         extra_kwargs = {
             'id': {'read_only': True},
-            'start_week_day': {},
-            'end_week_day': {},
-            'hour_open': {},
-            'hour_closed': {},
+
+            'start_week_day': {'help_text': 'Dia de Inicio'},
+            'end_week_day': {'help_text': 'Dia de Final'},
+            'hour_open': {'help_text': 'Hora de Apertura'},
+            'hour_closed': {'help_text': 'Hora de Cierre'},
         }
 
-# SCHEDULE SERIALIZER [EDIT - DESTROY]
 
 
-
-# CUSTOM SERIALIZER [VAULT]
-class CustomScheduleSerializerVault(serializers.ModelSerializer):
-    class Meta:
-        model = Schedule
-        fields = '__all__'
-
-
-
-# VAULT SERIALIZER [LIST - CREATE]
+# VAULT SERIALIZER [LIST - CREATE - EDIT - DESTROY]
 class VaultSerializer(serializers.ModelSerializer):
-    closed_hour = serializers.DateField(source='item_fk.hour_open', read_only=True)
-    open_hour = serializers.DateField(source='item_fk.hour_closed', read_only=True)
+    hour_open = serializers.DateField(source='schedule_fk.hour_open', read_only=True)
+    hour_closed = serializers.DateField(source='schedule_fk.hour_closed',  read_only=True)
     class Meta:
         model = Vault
         fields = (
@@ -338,155 +329,44 @@ class VaultSerializer(serializers.ModelSerializer):
             'assigned_area',
             'physical_loaction',
             'schedule_fk',
+            'hour_open',
+            'hour_closed',
             'items',
         )
         extra_kwargs = {
             'id': {'read_only': True},
-            'floor_number': {},
-            'assigned_area': {},
-            'physical_loaction': {},
-            'schedule_fk': {},
+            'schedule_fk': {'write_only': True, 'help_text': 'Horario',},
+
+            'floor_number': {'help_text': 'Numero de piso'},
+            'assigned_area': {'help_text': 'Area a la que corresponde la Bodega'},
+            'physical_loaction': {'help_text': 'Ubicacion fisica de la Bodega'},
         }
 
-# VAULT SERIALIZER [EDIT - DESTROY]
-
-# INVENTORY SERIALIZER [LIST - CREATE]
-# INVENTORY SERIALIZER [EDIT - DESTROY]
 
 
+# INVENTORY SERIALIZER [LIST - CREATE - EDIT - DESTROY]
+class InventorySerializer(serializers.ModelSerializer):
+    item_fk = serializers.IntegerField(source='item_fk_id', min_value=1, help_text='ID del Item')
+    vault_fk = serializers.IntegerField(source='vault_fk_id', min_value=1, help_text='ID de la Bodega')
 
-
-
-
-"""
-EJEMPLO DE LA UTILIZACION DE SERIALIZERS PARA LA RESPUESTA DE LOS ENDPOINTS (JSON'S)
-class TestSeralizer(serializers.ModelSerializer):
-    # Campos creados en el JSON
-    dias_creado = serializers.SerializerMethodField()
-
-    # Metodologia o logica del dato creado
-    def get_dias_creado(self, obj):
-        tiempo_creado = (datetime.now(timezone.utc) - obj.creado)/(360*24)
-        return tiempo_creado
-
-    # Datos a mostrar en la respuesta de JSON
     class Meta:
-        model = Test
+        model = Inventory
         fields = (
             'id',
-            'nombre',
-            'creado',
-            'dias_creado',
-        )
-
-    # Validacion de datos (al subir un registro)
-    def validate_nombre(self, value):
-        if 'miku' not in value:
-            raise serializers.ValidationError(
-                "Si no tiene 'miku' no es relevante :p"
-            )
-        return value
-
-
-class UserSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = User
-        fields = ('password', 'user_permissions', 'is_authenticated', 'get_full_name', 'orders')
-        # fields = ('username', 'email', 'is_staff', 'is_superuser')
-
-
-class ProductSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Product
-        fields = (
-            'name',
-            'description',
-            'price',
-            'stock',
-        )
-
-class ProductInfoSerializer(serializers.Serializer):
-    products = ProductSerializer(many=True)
-    count = serializers.IntegerField()
-    max_price = serializers.FloatField()
-
-
-class OrderItemSerializer(serializers.ModelSerializer):
-    product_name = serializers.CharField(source='product.name')
-    product_price = serializers.DecimalField(
-        source='product.price',
-        max_digits=10,
-        decimal_places=2,
-    )
-
-    class Meta:
-        model = OrderItem
-        fields = (
-            'product_name',
-            'product_price',
-            'quantity',
-            'item_subtotal',
-        )
-
-class OrderCreateSerializer(serializers.ModelSerializer):
-    class OrderItemCreateSerializer(serializers.ModelSerializer):
-        class Meta:
-            model = OrderItem
-            fields = ('product', 'quantity')
-
-    order_id = serializers.UUIDField(read_only=True)
-    items = OrderItemCreateSerializer(many=True)
-
-    def update(self, instance, validated_data):
-        with transaction.atomic():
-            orderitem_data = validated_data.pop('items')
-            instance = super().update(instance, validated_data)
-
-            if orderitem_data is not None:
-                instance.items.all().delete()
-
-                for item in orderitem_data:
-                    OrderItem.objects.create(order=instance, **item)
-        return instance
-
-    def create(self, validated_data):
-        orderitem_data = validated_data.pop('items')
-        order = Order.objects.create(**validated_data)
-
-        for item in orderitem_data:
-            OrderItem.objects.create(order=order, **item)
-
-        return order
-
-    class Meta:
-        model = Order
-        fields = (
-            'order_id',
-            'user',
-            'status',
-            'items',
+            'item_fk',
+            'vault_fk',
         )
         extra_kwargs = {
-            'user': {'read_only':True}
+            'id': {'read_only': True},
         }
 
-class OrderSerializer(serializers.ModelSerializer):
-    order_id = serializers.UUIDField(read_only=True)
-    items = OrderItemSerializer(many=True, read_only=True)
-    total_price = serializers.SerializerMethodField(method_name='total')
+    def create(self, validated_data):
+        try:
+            with transaction.atomic():
+                return Inventory.objects.create(**validated_data)
+        except IntegrityError:
+            raise serializers.ValidationError(
+                {'detail': 'El item o la bodega indicados no existen.'}
+            )
 
-    def total(self, obj):
-        order_items = obj.items.all()
-        return sum(order_item.item_subtotal for order_item in order_items)
 
-    class Meta:
-        model = Order
-        fields = (
-            'order_id',
-            'created_at',
-            'user',
-            'status',
-            'items',
-            'total_price',
-        )
-"""

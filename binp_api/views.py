@@ -31,7 +31,7 @@ from .serializers import (
     # [LIST - CREATE - UPDATE - DESTROY]
         WorkerSerializer,
         ItemSerializer, LoanItemsSerializer,
-        VaultSerializer, ScheduleSerializer,
+        VaultSerializer, InventorySerializer, ScheduleSerializer,
 )
 #from .filters import ProductFilter, InStockFilterBackend, OrderFilter
 
@@ -145,7 +145,7 @@ class LoanDestroyAPIView(generics.DestroyAPIView):
 
 # VAULT Endpoints
 class VaultListAPIView(generics.ListAPIView):
-    queryset = Vault.objects.all()
+    queryset = Vault.objects.prefetch_related('schedule_fk','items')
     serializer_class = VaultSerializer
 
 class VaultCreateAPIView(generics.CreateAPIView):
@@ -164,7 +164,22 @@ class VaultDestroyAPIView(generics.DestroyAPIView):
 
 
 # INVENTORY Endpoints
+class InventoryListAPIView(generics.ListAPIView):
+    queryset = Inventory.objects.all()
+    serializer_class = InventorySerializer
 
+class InventoryCreateAPIView(generics.CreateAPIView):
+    serializer_class = InventorySerializer
+
+class InventoryUpdateAPIView(generics.UpdateAPIView):
+    queryset = Inventory.objects.all()
+    serializer_class = InventorySerializer
+    lookup_url_kwarg = 'inventory_id'
+
+class InventoryDestroyAPIView(generics.DestroyAPIView):
+    queryset = Inventory.objects.all()
+    serializer_class = InventorySerializer
+    lookup_url_kwarg = 'inventory_id'
 
 
 

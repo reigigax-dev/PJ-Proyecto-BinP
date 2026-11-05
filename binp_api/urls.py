@@ -34,10 +34,10 @@ urlpatterns = [
     path('item/loan/detail/delete/<int:loan_items_id>/', views.LoanItemsDestroyAPIView.as_view(), name='loan-item-delete'),
 
     # Endpoints de la tabla INVENTORY
-    #path('vault/inventory/list/', views.InventoryListAPIView.as_view(), name='intentory-list'),
-    #path('vault/inventory/add/', views.InventoryCreateAPIView.as_view(), name='intentory-add'),
-    #path('vault/inventory/edit/<int:vault_id>/', views.InventoryCreateAPIView.as_view(), name='intentory-edit'),
-    #path('vault/inventory/delete/<int:vault_id>/', views.InventoryCreateAPIView.as_view(), name='intentory-delete'),
+    path('vault/inventory/list/', views.InventoryListAPIView.as_view(), name='intentory-list'),
+    path('vault/inventory/add/', views.InventoryCreateAPIView.as_view(), name='intentory-add'),
+    path('vault/inventory/edit/<int:inventory_id>/', views.InventoryUpdateAPIView.as_view(), name='intentory-edit'),
+    path('vault/inventory/delete/<int:inventory_id>/', views.InventoryDestroyAPIView.as_view(), name='intentory-delete'),
 
     # Endpoints de la tabla VAULT
     path('vault/list/', views.VaultListAPIView.as_view(), name='vault-list'),
@@ -46,36 +46,13 @@ urlpatterns = [
     path('vault/delete/<int:vault_id>/', views.VaultDestroyAPIView.as_view(), name='vault-delete'),
 
     # Endpoints de la tabla SCHEDULE
-    path('vault/schedule/list/', views.ScheduleListAPIView.as_view(), name='intentory-list'),
-    path('vault/schedule/add/', views.ScheduleCreateAPIView.as_view(), name='intentory-add'),
-    path('vault/schedule/edit/<int:schedule_id>/', views.ScheduleUpdateAPIView.as_view(), name='intentory-add'),
-    path('vault/schedule/delete/<int:schedule_id>/', views.ScheduleDestroyAPIView.as_view(), name='intentory-add'),
+    path('vault/schedule/list/', views.ScheduleListAPIView.as_view(), name='schedule-list'),
+    path('vault/schedule/add/', views.ScheduleCreateAPIView.as_view(), name='schedule-add'),
+    path('vault/schedule/edit/<int:schedule_id>/', views.ScheduleUpdateAPIView.as_view(), name='schedule-edit'),
+    path('vault/schedule/delete/<int:schedule_id>/', views.ScheduleDestroyAPIView.as_view(), name='schedule-delete'),
 ]
 
 """
-EJEMPLO DE ENRUTAMIENTO DE ENDPOINTS (MANUAL)
-urlpatterns = [
-    # Test actions con API
-    path('test/', views.TestListAPIView.as_view()),
-    path('test/<int:pk>', views.TestDetailAPIView.as_view()),
-
-    # Product actions con API
-    path('product/', views.ProductListCreateAPIView.as_view()),
-    path('product/<int:product_id>/', views.ProductDetailAPIView.as_view(), name='product-detail'),
-    path('product/info/', views.ProductInfoView.as_view()),
-
-    # User actions con API
-    path('user/', views.UserListView.as_view()),
-
-    # Order actions con API
-    # path('order/', views.OrderListAPIView.as_view()),
-    # path('order/user/', views.UserOrderListAPIView.as_view(), name='user-orders'),
-
-    # OrderItems actions con API
-    # path('order/detail/', views.OrderItemListAPIView.as_view()),
-]
-
-
 EJEMPLO DE ENRUTAMIENTO DE ENDPOINTS (AUTOMATICO)
 router = DefaultRouter()
 router.register('orders', views.OrderViewSet)
