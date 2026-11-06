@@ -13,7 +13,7 @@ export const AuthProvider = ({children}) => {
         const token = localStorage.getItem('token');
         if (token) {
             try {
-                const userResponse = await fetch('http://127.0.0.1:8001/auth/users/me/', {
+                const userResponse = await fetch('http://127.0.0.1:8001/api/v1/auth/token', {
                     method: 'GET',
                     headers: {
                         'Content-Type': 'application/json',
@@ -36,7 +36,7 @@ export const AuthProvider = ({children}) => {
 
     const login = async (username, password) => {
         try {
-            const response = await fetch('http://127.0.0.1:8001/auth/jwt/create/', {
+            const response = await fetch('http://127.0.0.1:8001/api/v1/auth/', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
