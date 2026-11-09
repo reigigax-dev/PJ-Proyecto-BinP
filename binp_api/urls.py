@@ -1,8 +1,14 @@
 from django.urls import path
-from . import views
 from rest_framework.routers import DefaultRouter
+from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView, TokenVerifyView
+from . import views
 
 urlpatterns = [
+    # Endpoints de AUTH [Login por JWT]
+    path('auth/token/', TokenObtainPairView.as_view(), name='token_obtain'),
+    path('auth/token/validate/', TokenVerifyView.as_view(), name='token_obtain'),
+    path('auth/token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
+
     # Endpoints de la tabla CUENTA
     path('user/account/list/', views.UserListAPIView.as_view(), name='account-list'),
     path('user/account/add/', views.UserCreateAPIView.as_view(), name='account-add'),

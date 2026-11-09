@@ -6,13 +6,6 @@ import { Label } from "@/components/base/input/label";
 import { AmexIcon, DiscoverIcon, MastercardIcon, UnionPayIcon, VisaIcon } from "@/components/foundations/payment-icons";
 import { cx } from "@/utils/cx";
 
-const unknownCardType = {
-    name: "Unknown",
-    pattern: /.*/, // Fallback pattern for unknown cards
-    card: "unknown",
-    icon: MastercardIcon,
-};
-
 const cardTypes = [
     {
         name: "Visa",
@@ -44,7 +37,12 @@ const cardTypes = [
         card: "unionpay",
         icon: UnionPayIcon,
     },
-    unknownCardType,
+    {
+        name: "Unknown",
+        pattern: /.*/, // Fallback pattern for unknown cards
+        card: "unknown",
+        icon: MastercardIcon,
+    },
 ];
 
 /**
@@ -59,7 +57,7 @@ const detectCardType = (number: string) => {
     // Find the matching card type
     const card = cardTypes.find((cardType) => cardType.pattern.test(sanitizedNumber));
 
-    return card || unknownCardType;
+    return card || cardTypes[cardTypes.length - 1];
 };
 
 /**
@@ -79,7 +77,7 @@ export const formatCardNumber = (number: string) => {
     return cleaned;
 };
 
-type PaymentInputProps = InputProps;
+interface PaymentInputProps extends InputProps {}
 
 export const PaymentInput = ({
     onChange,
