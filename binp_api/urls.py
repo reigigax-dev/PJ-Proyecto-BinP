@@ -60,7 +60,8 @@ urlpatterns = [
 
 
     # Endpoints de Operaciones (Puntos creados para acceso a operaciones del sistema o combinaciones de consultas para una mejor optimizacion de consultas)
-    path('my/user/info/<str:email_user>/', views.MyUserInfoListAPIView.as_view(), name='schedule-list'),
+    path('my/user/info/<str:email_user>/', views.MyUserInfoListAPIView.as_view(), name='my-user-info'),
+    path('auth/token/decoder/', views.TokenDecoderAPIView, name='token-decoder'),
 
 
     # Acceso a la documentacion de los endpoints de la API

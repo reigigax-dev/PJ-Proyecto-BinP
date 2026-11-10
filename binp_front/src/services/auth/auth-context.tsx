@@ -10,7 +10,8 @@ export interface User {
 }
 
 export const AuthContext =  createContext<{
-    user: User | null,
-    login: (username: string, password: string) => Promise<boolean>,
-    logout: () => Promise<boolean>,
+    user: User | null;
+    loading: boolean;
+    login: (username: string, password: string) => Promise<boolean>;
+    logout: () => void;
 } | null>(null);

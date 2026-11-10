@@ -1,3 +1,4 @@
+import base64, json
 from django.db.models import Max, Prefetch
 from django.utils.decorators import method_decorator
 from django.views.decorators.vary import vary_on_headers
@@ -211,10 +212,21 @@ class MyUserInfoListAPIView(generics.ListAPIView):
     
     def get_queryset(self):
         email_user = self.kwargs.get('email_user')
-        if email_user is not None:
+
+        if len(email_user) > 3:
             return User.objects.filter(email=email_user)
         else:
-            pass
+            user_id = int(email_user)
+            return User.objects.filter(id=user_id)
+
+@api_view(['POST'])
+def TokenDecoderAPIView(request):
+    token = request.data.get("token")
+    enco_header, enco_payload, enco_signature = token.split(".")
+    payload = enco_payload + "=" * (-len(enco_payload) % 4)
+    payload_json = base64.urlsafe_b64decode(payload)
+    payload_data = json.loads(payload_json)
+    return Response({"decoded_token": payload_data})
 
 
 """

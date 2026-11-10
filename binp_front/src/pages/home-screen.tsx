@@ -12,6 +12,8 @@ export const HomeScreen = () => {
     const { user, logout } = useContext(AuthContext)!;
     const clipboard = useClipboard();
 
+    const token = localStorage.getItem('token')
+
     if (!user) {
         return <Navigate to="/" replace />
     }
@@ -44,7 +46,9 @@ export const HomeScreen = () => {
                         onClick={() => clipboard.copy("npx untitledui@latest add")}
                     />
                 </div>
-
+                    <Button color="link-color" size="md" href='/' onClick={logout}>
+                        Logout {localStorage.getItem('token') && <p>{token}</p>}
+                    </Button>
                 <div className="mt-6 flex items-center gap-3">
                     <Button
                         href="https://www.untitledui.com/react/docs/introduction"

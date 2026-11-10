@@ -1,30 +1,32 @@
 import { Button } from "@/components/base/buttons/button";
-//import { SocialButton } from "@/components/base/buttons/social-button";
-//import { Checkbox } from "@/components/base/checkbox/checkbox";
 import { Form } from "@/components/base/form/form";
 import { Input } from "@/components/base/input/input";
 import { UntitledLogoMinimal } from "@/components/foundations/logo/untitledui-logo-minimal";
 // Funciones
 import { useState, useContext, FormEvent } from "react";
 import { AuthContext } from "@/services/auth/auth-context";
-import { useNavigate } from "react-router";
+import { Navigate, useNavigate } from "react-router";
 
 export const Login = () => {
+    const { user, loading, login } = useContext(AuthContext)!;
     const navigate = useNavigate();
-    const { login, logout } = useContext(AuthContext)!;
+    
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
 
     const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         const success = await login(username, password);
-        console.log(success)
-        console.log(localStorage.getItem('token'))
         if (success) {
             navigate('/home');
         } else {
             console.log('Nahhhhhhh ¬_¬')
         }
+    }
+
+    if (loading) return null;
+    if (user) {
+        return <Navigate to="/home" replace />;
     }
 
     return (
@@ -72,10 +74,6 @@ export const Login = () => {
                         Forgot password
                     </Button>
                 </div>
-
-                    <Button color="link-color" size="md" href="#" onClick={logout}>
-                        Logout
-                    </Button>
             </div>
         </section>
     );
