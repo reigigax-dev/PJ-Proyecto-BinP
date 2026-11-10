@@ -3,9 +3,18 @@ import { Button } from "@/components/base/buttons/button";
 import { ButtonUtility } from "@/components/base/buttons/button-utility";
 import { UntitledLogoMinimal } from "@/components/foundations/logo/untitledui-logo-minimal";
 import { useClipboard } from "@/hooks/use-clipboard";
+import { useContext } from "react";
+// Funciones
+import { AuthContext } from "@/services/auth/auth-context";
+import { Navigate } from "react-router";
 
 export const HomeScreen = () => {
+    const { user, logout } = useContext(AuthContext)!;
     const clipboard = useClipboard();
+
+    if (!user) {
+        return <Navigate to="/" replace />
+    }
 
     return (
         <div className="flex h-dvh flex-col">
@@ -18,6 +27,7 @@ export const HomeScreen = () => {
 
                 <p className="mt-2 max-w-xl text-center text-lg text-tertiary">
                     Get started by using existing components that came with this starter kit or add new ones:
+                    <span>Bien de los venidos</span>
                 </p>
 
                 <div className="relative mt-6 flex h-10 items-center rounded-lg border border-secondary bg-secondary">
@@ -70,6 +80,7 @@ export const HomeScreen = () => {
                     </Button>
                 </div>
             </div>
+            
         </div>
     );
 };

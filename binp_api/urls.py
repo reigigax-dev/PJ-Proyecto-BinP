@@ -1,6 +1,7 @@
 from django.urls import path
 from rest_framework.routers import DefaultRouter
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView, TokenVerifyView
+from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 from . import views
 
 urlpatterns = [
@@ -56,6 +57,15 @@ urlpatterns = [
     path('vault/schedule/add/', views.ScheduleCreateAPIView.as_view(), name='schedule-add'),
     path('vault/schedule/edit/<int:schedule_id>/', views.ScheduleUpdateAPIView.as_view(), name='schedule-edit'),
     path('vault/schedule/delete/<int:schedule_id>/', views.ScheduleDestroyAPIView.as_view(), name='schedule-delete'),
+
+
+    # Endpoints de Operaciones (Puntos creados para acceso a operaciones del sistema o combinaciones de consultas para una mejor optimizacion de consultas)
+    path('my/user/info/<str:email_user>/', views.MyUserInfoListAPIView.as_view(), name='schedule-list'),
+
+
+    # Acceso a la documentacion de los endpoints de la API
+    path('schema/', SpectacularSwaggerView.as_view(), name='schema-swagger'),
+    path('schema/download/', SpectacularAPIView.as_view(), name='schema'),
 ]
 
 """

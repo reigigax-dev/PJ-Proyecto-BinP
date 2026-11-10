@@ -370,3 +370,22 @@ class InventorySerializer(serializers.ModelSerializer):
             )
 
 
+
+# 
+class MyUserInfoSerializer(serializers.ModelSerializer):
+    first_names = serializers.PrimaryKeyRelatedField(source='worker_fk.first_names', read_only=True)
+    last_names = serializers.PrimaryKeyRelatedField(source='worker_fk.last_names', read_only=True)
+    class Meta:
+        model = User
+        fields = (
+            'email',
+            'first_names',
+            'last_names',
+            # 'groups',
+            # 'user_permissions',
+            # 'is_staff',
+            'is_active',
+            'configuration',
+            'last_login',
+            #'date_joined',
+        )

@@ -18,6 +18,7 @@ from .models import (
 from .serializers import (
     # [LIST]
         LoanListSerializer,
+        MyUserInfoSerializer,
 
     # [LIST - CREATE]
         UserListCreateSerializer,
@@ -201,6 +202,19 @@ class ScheduleDestroyAPIView(generics.DestroyAPIView):
     serializer_class = ScheduleSerializer
     lookup_url_kwarg = 'schedule_id'
 
+
+
+
+#
+class MyUserInfoListAPIView(generics.ListAPIView):
+    serializer_class = MyUserInfoSerializer
+    
+    def get_queryset(self):
+        email_user = self.kwargs.get('email_user')
+        if email_user is not None:
+            return User.objects.filter(email=email_user)
+        else:
+            pass
 
 
 """

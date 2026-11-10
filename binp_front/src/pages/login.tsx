@@ -1,6 +1,6 @@
 import { Button } from "@/components/base/buttons/button";
-import { SocialButton } from "@/components/base/buttons/social-button";
-import { Checkbox } from "@/components/base/checkbox/checkbox";
+//import { SocialButton } from "@/components/base/buttons/social-button";
+//import { Checkbox } from "@/components/base/checkbox/checkbox";
 import { Form } from "@/components/base/form/form";
 import { Input } from "@/components/base/input/input";
 import { UntitledLogoMinimal } from "@/components/foundations/logo/untitledui-logo-minimal";
@@ -11,7 +11,7 @@ import { useNavigate } from "react-router";
 
 export const Login = () => {
     const navigate = useNavigate();
-    const { login } = useContext(AuthContext)!;
+    const { login, logout } = useContext(AuthContext)!;
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
 
@@ -19,6 +19,7 @@ export const Login = () => {
         e.preventDefault();
         const success = await login(username, password);
         console.log(success)
+        console.log(localStorage.getItem('token'))
         if (success) {
             navigate('/home');
         } else {
@@ -57,29 +58,24 @@ export const Login = () => {
                     </div>
 
                     <div className="flex items-center">
-                        <Checkbox label="Remember for 30 days" name="remember" />
-
-                        <Button color="link-color" size="md" href="#" className="ml-auto">
-                            Forgot password
-                        </Button>
                     </div>
 
                     <div className="flex flex-col gap-4">
                         <Button type="submit" size="lg">
                             Sign in
                         </Button>
-                        <SocialButton social="google" theme="color">
-                            Sign in with Google
-                        </SocialButton>
                     </div>
                 </Form>
 
                 <div className="flex justify-center gap-1 text-center">
-                    <span className="text-sm text-tertiary">Don't have an account?</span>
                     <Button color="link-color" size="md" href="#">
-                        Sign up
+                        Forgot password
                     </Button>
                 </div>
+
+                    <Button color="link-color" size="md" href="#" onClick={logout}>
+                        Logout
+                    </Button>
             </div>
         </section>
     );

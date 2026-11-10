@@ -9,8 +9,7 @@ export const AuthProvider = ({ children }: PropsWithChildren) => {
     }, []);
 
     const initialize = async () => {
-        const token = localStorage.getItem('access');
-
+        const token = localStorage.getItem('token');
         if (token) {
             try {
                 const sessionValidate = await fetch('http://127.0.0.1:8000/api/v1/auth/token/validate/', {
@@ -22,13 +21,17 @@ export const AuthProvider = ({ children }: PropsWithChildren) => {
                 });
 
                 if (sessionValidate.ok) {
-                    console.log('Data de usuario');
+                    console.log(sessionValidate);
+                    console.log(localStorage);
                 } else {
-                    localStorage.removeItem('access');
+                    // Auth
+                    console.log('La sesion ha expirado');
+                    localStorage.removeItem('token');
                     localStorage.removeItem('refresh');
                 }
             } catch (error) {
-                localStorage.removeItem('refresh')
+                localStorage.removeItem('token');
+                localStorage.removeItem('refresh');
             }
         }
     }
@@ -55,16 +58,16 @@ export const AuthProvider = ({ children }: PropsWithChildren) => {
                 localStorage.setItem('token', data.access);
                 localStorage.setItem('refresh', data.refresh);
 
-/*                const userResponse = await fetch('http://127.0.0.1:8000/api/v1/auth/token/', {
+                const userResponse = await fetch(`http://127.0.0.1:8000/api/v1/my/user/info/${email}/`, {
                     method: 'GET',
                     headers: {
                         'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${data.access}`,
+                        //'Authorization': `Bearer ${data.access}`,
                     }
                 });
 
                 const userData = await userResponse.json();
-                setUser(userData); */
+                setUser(userData);
                 return true;
             }
             return false;
@@ -74,8 +77,18 @@ export const AuthProvider = ({ children }: PropsWithChildren) => {
         }
     }
 
+    const logout = async () => {
+        console.log(localStorage);
+        
+        localStorage.removeItem('token');
+        localStorage.removeItem('refresh');
+
+        console.log(localStorage);
+        return true
+    }
+
     return (
-        <AuthContext.Provider value={{user, login}}>
+        <AuthContext.Provider value={{user, login, logout}}>
             {children}
         </AuthContext.Provider>
     )
