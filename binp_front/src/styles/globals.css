@@ -67,3 +67,22 @@ input[type="search"]::-webkit-search-cancel-button {
 .recharts-surface path {
     outline: none;
 }
+
+header nav li a {
+    --nav-cyan: var(--color-brand-700);
+    color: color-mix(in srgb, var(--nav-cyan) 60%, transparent);
+}
+
+.dark-mode header nav li a {
+    --nav-cyan: var(--color-brand-300);
+}
+
+header nav li a:hover {
+    color: var(--nav-cyan);
+    background-color: color-mix(in srgb, var(--color-brand-500) 8%, transparent);
+}
+
+header nav li a[aria-current="page"] {
+    color: var(--nav-cyan);
+    background-color: color-mix(in srgb, var(--color-brand-500) 20%, transparent);
+}

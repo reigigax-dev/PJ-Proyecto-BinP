@@ -832,3 +832,30 @@
         --outline-color-brand_alt: var(--color-border-brand_alt);
     }
 }
+
+@layer base {
+    .dark-mode {
+        --color-bg-primary: rgb(30 36 41);
+        --color-bg-secondary: rgb(38 45 51);
+        --color-bg-primary_hover: rgb(44 52 59);
+        --color-bg-secondary_hover: rgb(48 57 65);
+        --color-bg-active: rgb(48 57 65);
+        --color-bg-tertiary: rgb(54 64 72);
+        --color-bg-quaternary: rgb(66 77 87);
+        --color-alpha-white: rgb(30 36 41);
+
+        --color-border-secondary: rgb(58 68 77);
+        --color-border-tertiary: rgb(52 61 69);
+        --color-border-secondary_alt: rgb(58 68 77);
+        --color-border-primary: rgb(76 88 99);
+
+        --color-text-brand-secondary: var(--color-brand-300);
+        --color-text-brand-tertiary: var(--color-brand-400);
+        --color-text-brand-tertiary_alt: var(--color-brand-300);
+        --color-fg-brand-primary_alt: var(--color-brand-400);
+        --color-fg-brand-secondary_alt: var(--color-brand-600);
+        --color-border-brand_alt: var(--color-brand-500);
+        --color-icon-fg-brand: var(--color-brand-400);
+        --color-bg-brand-section: var(--color-brand-900);
+    }
+}

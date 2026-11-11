@@ -166,10 +166,9 @@ export const HeaderNavigationBase = ({
                         <div className={cx("flex items-center", centered ? "flex-1" : "mr-4")}>
                             <a
                                 aria-label="Go to homepage"
-                                href="/"
+                                href="/home"
                                 className="rounded-xs outline-focus-ring focus-visible:outline-2 focus-visible:outline-offset-2"
                             >
-                                <UntitledLogo className="h-6" />
                             </a>
                         </div>
 
