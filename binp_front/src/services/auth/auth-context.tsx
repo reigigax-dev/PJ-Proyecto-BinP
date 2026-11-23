@@ -1,5 +1,7 @@
 import { createContext } from "react";
 
+export const ApiEndpoint = 'http://127.0.0.1:8000/api/v1';
+
 export interface User {
     email: string,
     first_names: string,

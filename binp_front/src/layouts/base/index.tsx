@@ -3,7 +3,6 @@ import { useContext } from "react";
 import { AuthContext } from "@/services/auth/auth-context";
 import { Navigate, Outlet } from "react-router";
 import { MainNavbar } from "@/layouts/navbar";
-import { MainTabs } from "@/layouts/tabs";
 import { MainSidebar } from "@/layouts/sidebar";
 
 export const IndexBase = () => {
@@ -19,7 +18,6 @@ export const IndexBase = () => {
                 <Outlet />
             </div>
             <MainSidebar />
-            <MainTabs />
         </div>
     )
 };

@@ -1,7 +1,7 @@
 import { useState, useEffect, type PropsWithChildren } from "react";
-import { AuthContext, type User } from "./auth-context";
+import { ApiEndpoint, AuthContext, type User } from "./auth-context";
 
-const API = 'http://127.0.0.1:8000/api/v1';
+const API = ApiEndpoint
 
 const clearLocalStorageTokens = () => {
     localStorage.removeItem('token');
