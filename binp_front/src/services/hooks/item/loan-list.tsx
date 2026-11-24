@@ -1,8 +1,8 @@
-import { ApiEndpoint, type Loan } from "./context";
+import { ApiEndpoint, type LoanInterface } from "./context";
 
 const API = ApiEndpoint
 
-export const getLoans = async (): Promise <Loan[]> => {
+export const getLoans = async (): Promise <LoanInterface[]> => {
     const response = await fetch(`${API}/loan/list/`, {
         method: 'GET',
         headers: { 'Content-Type': 'application-json' }

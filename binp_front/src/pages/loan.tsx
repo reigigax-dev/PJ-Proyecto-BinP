@@ -26,7 +26,6 @@ export const Loan = () => {
         const elementos: ReactNode[] = [];
         for (let i = 0; i < items.length; i++) {
             const item = items[i];
-            // Ajusta las propiedades (item.name, item.quantity, etc.) según tu LoanInterface
             const texto =
                 typeof item === "string"
                     ? item
